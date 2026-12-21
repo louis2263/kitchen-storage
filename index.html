@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>廚房倉存</title>
+<title>廚房・衣物倉存</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -51,6 +51,28 @@ button:disabled{opacity:.5;cursor:wait}
 .btn-out{background:linear-gradient(160deg,#3a7ca5,#2a5d7d)}
 .manual-btn{width:100%;background:var(--surface);border:2px dashed var(--line);border-radius:16px;padding:13px;font-weight:700;font-size:1rem;color:var(--teal-d)}
 @media (prefers-color-scheme:dark){.manual-btn{color:var(--teal)}}
+/* mode switch */
+[hidden]{display:none!important}
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--surface2);border-radius:20px;padding:8px;margin-bottom:12px}
+.mode-btn{border-radius:14px;padding:13px 6px;font-size:1.18rem;font-weight:900;color:var(--muted);min-height:62px;line-height:1.3}
+.mode-btn small{display:block;font-size:.78rem;font-weight:500;opacity:.9}
+.mode-btn[aria-pressed="true"]{background:var(--teal);color:#fff;box-shadow:var(--shadow)}
+.mode-btn.clothes[aria-pressed="true"]{background:#7a4a8c}
+body.clothes-mode .hero{background:linear-gradient(135deg,#4a2d5c,#7a4a8c 60%,#9668ad)}
+.btn-clothes-add{width:100%;background:linear-gradient(160deg,#9668ad,#7a4a8c);margin-bottom:4px}
+.chip-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0;align-items:center}
+.chip-label{font-weight:900;font-size:.95rem}
+.fchip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 17px;font-weight:800;min-height:44px;color:var(--muted)}
+.fchip[aria-pressed="true"]{background:#7a4a8c;border-color:#7a4a8c;color:#fff}
+.pill.member{background:#efe4f5;color:#6b3f82}
+.pill.s-spring{background:#e2f2e7;color:#1e7d4f}
+.pill.s-summer{background:#fde8d8;color:#b3541e}
+.pill.s-autumn{background:#f3e5cf;color:#8a5a1d}
+.pill.s-winter{background:#dde9f5;color:#2a5d7d}
+.pill.s-all{background:var(--chip);color:var(--teal-d)}
+.clothes-actions{grid-template-columns:1fr 1fr}
+.card-actions .act-del{color:var(--red)}
+.field textarea{resize:vertical;line-height:1.5}
 /* tabs */
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--surface2);border-radius:16px;padding:6px;margin:14px 0 10px;position:sticky;top:8px;z-index:5}
 .tab{border-radius:12px;padding:10px 2px;font-weight:700;font-size:.92rem;color:var(--muted);min-height:48px;line-height:1.25}
@@ -108,7 +130,7 @@ button:disabled{opacity:.5;cursor:wait}
 .field{margin-bottom:14px}
 .field label{display:block;font-weight:800;margin-bottom:6px;font-size:.95rem}
 .field .hint{color:var(--muted);font-size:.82rem;font-weight:400}
-.field input[type=text],.field input[type=number],.field input[type=date],.field select{
+.field input[type=text],.field input[type=number],.field input[type=date],.field select,.field textarea{
   width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font-size:1.02rem;min-height:52px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .photo-box{display:flex;gap:12px;align-items:center}
@@ -149,19 +171,24 @@ details.debug summary{font-weight:800;cursor:pointer;min-height:36px;display:fle
 </head>
 <body>
 <div class="wrap">
+  <nav class="mode-switch" aria-label="選擇倉存">
+    <button class="mode-btn" id="mode-kitchen" aria-pressed="true">廚房倉存<small>掃碼入倉出倉</small></button>
+    <button class="mode-btn clothes" id="mode-clothes" aria-pressed="false">衣物倉存<small>影相入倉，跟季節搵衫</small></button>
+  </nav>
   <header class="hero">
-    <h1>廚房倉存</h1>
-    <p>掃碼入倉出倉，一眼睇晒有咩、擺邊、幾時到期。</p>
+    <h1 id="hero-title">廚房倉存</h1>
+    <p id="hero-sub">掃碼入倉出倉，一眼睇晒有咩、擺邊、幾時到期。</p>
     <div class="stats">
-      <div class="stat"><b id="stat-kinds">–</b><span>樣食材</span></div>
-      <div class="stat"><b id="stat-instock">–</b><span>有貨</span></div>
-      <div class="stat"><b id="stat-buy">–</b><span>要買（數量 0）</span></div>
+      <div class="stat"><b id="stat-kinds">–</b><span id="stat-kinds-label">樣食材</span></div>
+      <div class="stat"><b id="stat-instock">–</b><span id="stat-instock-label">有貨</span></div>
+      <div class="stat"><b id="stat-buy">–</b><span id="stat-buy-label">要買（數量 0）</span></div>
     </div>
     <div class="sync" id="sync-status"><span class="dot"></span><span id="sync-text">連接緊雲端倉存…</span></div>
   </header>
 
   <div class="banner" id="error-banner" role="alert"></div>
 
+  <div id="kitchen-view">
   <div class="actions">
     <button class="big-btn btn-in" id="btn-scan-in">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 8v8M11 8v8M15 8v8M18 8v8" stroke-width="1.8"/></svg>
@@ -184,13 +211,23 @@ details.debug summary{font-weight:800;cursor:pointer;min-height:36px;display:fle
   <input class="search" id="search" type="search" placeholder="搜尋名稱、位置或者條碼…" aria-label="搜尋">
   <div class="list-head"><h2 id="list-title">倉存清單</h2><span id="list-note"></span></div>
   <div class="cards" id="cards"></div>
+  </div>
+
+  <div id="clothes-view" hidden>
+    <button class="big-btn btn-clothes-add" id="btn-clothes-add">＋ 新增衣物<small>影相就可以，唔使編號、唔使掃碼</small></button>
+    <div class="chip-row" id="member-chips"><span class="chip-label">邊個嘅衫：</span></div>
+    <div class="chip-row" id="season-chips"><span class="chip-label">季節：</span></div>
+    <input class="search" id="clothes-search" type="search" placeholder="搜尋名稱、位置或者備註…" aria-label="搜尋衣物" style="margin-top:12px">
+    <div class="list-head"><h2>衣物清單</h2><span id="clothes-list-note"></span></div>
+    <div class="cards" id="clothes-cards"></div>
+  </div>
 
   <details class="debug">
     <summary>DEBUG（測試用，撳開睇）</summary>
     <pre id="debug-log"></pre>
   </details>
 </div>
-<div class="version">v2026.12.21.1</div>
+<div class="version">v2026.12.21.2</div>
 <div class="toast" id="toast"></div>
 
 <!-- scanner -->
@@ -277,6 +314,65 @@ details.debug summary{font-weight:800;cursor:pointer;min-height:36px;display:fle
   </div>
 </div>
 
+<!-- clothes form -->
+<div class="overlay" id="clothes-form-overlay" role="dialog" aria-modal="true" aria-label="衣物資料">
+  <div class="sheet">
+    <h2 id="c-form-title">新增衣物</h2>
+    <p class="sub" id="c-form-sub">影低件衫同擺放位置，之後跟季節同邊個嘅衫就搵得返。</p>
+    <form id="clothes-form">
+      <div class="field">
+        <label for="c-name">名稱 *</label>
+        <input id="c-name" type="text" required placeholder="例如：黑色羽絨褸、校服外套" autocomplete="off">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="c-member">邊個嘅衫</label>
+          <select id="c-member"></select>
+        </div>
+        <div class="field">
+          <label for="c-season">季節</label>
+          <select id="c-season"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="c-qty">數量（件）*</label>
+        <input id="c-qty" type="number" min="0" step="1" required inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="c-location">擺放位置 <span class="hint">（自由寫，例如：主人房衣櫃上格、床下收納箱）</span></label>
+        <input id="c-location" type="text" placeholder="擺喺邊？" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>衣物相</label>
+        <div class="photo-box">
+          <img class="photo-preview" id="c-photo-preview" alt="衣物相預覽" hidden>
+          <div class="photo-preview photo-ph" id="c-photo-ph">未有相</div>
+          <label class="file-btn" for="c-photo">影相 / 揀圖</label>
+          <input class="hidden-file" id="c-photo" type="file" accept="image/*" capture="environment">
+        </div>
+      </div>
+      <div class="field">
+        <label>位置相 <span class="hint">（影低擺邊，換季易搵）</span></label>
+        <div class="photo-box">
+          <img class="photo-preview" id="c-locphoto-preview" alt="位置相預覽" hidden>
+          <div class="photo-preview photo-ph" id="c-locphoto-ph">未有相</div>
+          <label class="file-btn" for="c-locphoto">影相 / 揀圖</label>
+          <input class="hidden-file" id="c-locphoto" type="file" accept="image/*" capture="environment">
+        </div>
+      </div>
+      <div class="field">
+        <label for="c-note">備註 <span class="hint">（尺碼、顏色、邊度買…）</span></label>
+        <textarea id="c-note" rows="2" placeholder="有咩要記低？"></textarea>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" class="btn-cancel" id="btn-c-cancel">取消</button>
+        <button type="submit" class="btn-save" id="btn-c-save" style="background:#7a4a8c">確認入倉</button>
+      </div>
+      <button type="button" class="btn-delete" id="btn-c-delete" hidden>刪除呢件衣物</button>
+    </form>
+  </div>
+</div>
+
 <!-- out -->
 <div class="overlay" id="out-overlay" role="dialog" aria-modal="true" aria-label="出倉">
   <div class="sheet">
@@ -331,6 +427,7 @@ var KitchenLogic = (function(){
       expiry: /^\d{4}-\d{2}-\d{2}$/.test(str(raw.expiry)) ? str(raw.expiry) : "",
       photo: str(raw.photo),
       locPhoto: str(raw.locPhoto),
+      type: "kitchen",
       createdAt: num(raw.createdAt, 0),
       stockedAt: num(raw.stockedAt, 0),
       updatedAt: num(raw.updatedAt, 0)
@@ -408,9 +505,60 @@ var KitchenLogic = (function(){
     if(!q) return true;
     return (item.name + " " + item.location + " " + item.barcode + " " + item.unit).toLowerCase().indexOf(q) !== -1;
   }
+  var MEMBERS = ["爸爸","媽媽","仔仔","囡囡"];
+  var SEASONS = ["春","夏","秋","冬","四季"];
+  function normalizeCloth(id, raw){
+    raw = raw || {};
+    var member = str(raw.member).trim();
+    var season = str(raw.season).trim();
+    return {
+      id: str(id), type: "clothes", unit: "件",
+      name: str(raw.name).trim() || "（未命名）",
+      member: MEMBERS.indexOf(member) !== -1 ? member : "爸爸",
+      season: SEASONS.indexOf(season) !== -1 ? season : "四季",
+      qty: Math.max(0, num(raw.qty, 0)),
+      location: str(raw.location).trim(),
+      note: str(raw.note).trim(),
+      photo: str(raw.photo),
+      locPhoto: str(raw.locPhoto),
+      createdAt: num(raw.createdAt, 0),
+      updatedAt: num(raw.updatedAt, 0)
+    };
+  }
+  /* Clothes live in the same kitchen/items node with type:"clothes",
+     so the existing Firebase rule covers both — no rule change needed. */
+  function partition(obj){
+    var kitchen = [], clothes = [];
+    if(!obj || typeof obj !== "object") return {kitchen:kitchen, clothes:clothes};
+    Object.keys(obj).forEach(function(k){
+      var raw = obj[k] || {};
+      if(raw.type === "clothes") clothes.push(normalizeCloth(k, raw));
+      else kitchen.push(normalizeItem(k, raw));
+    });
+    return {kitchen:kitchen, clothes:clothes};
+  }
+  function matchesCloth(c, q){
+    q = str(q).trim().toLowerCase();
+    if(!q) return true;
+    return (c.name + " " + c.location + " " + c.note + " " + c.member + " " + c.season).toLowerCase().indexOf(q) !== -1;
+  }
+  function filterClothes(list, member, season, q){
+    return list.filter(function(c){
+      if(member && member !== "全部" && c.member !== member) return false;
+      if(season && season !== "全部" && c.season !== season) return false;
+      return matchesCloth(c, q);
+    });
+  }
+  function sortClothes(list){
+    return list.slice().sort(function(a,b){
+      var az = a.qty > 0 ? 0 : 1, bz = b.qty > 0 ? 0 : 1;
+      if(az !== bz) return az - bz;
+      return (b.updatedAt - a.updatedAt) || a.name.localeCompare(b.name, "zh-HK");
+    });
+  }
   return {UNITS:UNITS, normalizeItem:normalizeItem, normalizeAll:normalizeAll, findByBarcode:findByBarcode,
     daysUntil:daysUntil, expiryState:expiryState, sortStock:sortStock, sortByExpiry:sortByExpiry,
-    sortByQty:sortByQty, buyList:buyList, applyIn:applyIn, applyOut:applyOut, calcResize:calcResize, matches:matches};
+    sortByQty:sortByQty, buyList:buyList, applyIn:applyIn, applyOut:applyOut, calcResize:calcResize, matches:matches, MEMBERS:MEMBERS, SEASONS:SEASONS, normalizeCloth:normalizeCloth, partition:partition, filterClothes:filterClothes, sortClothes:sortClothes};
 })();
 </script>
 
@@ -453,6 +601,9 @@ var firebaseConfig = {
 };
 var db = null, itemsRef = null, connected = false;
 var items = [];
+var clothes = [];
+var mode = "kitchen";
+var memberFilter = "全部", seasonFilter = "全部";
 var loaded = false;
 var loadFailed = false;
 
@@ -470,7 +621,7 @@ function initFirebase(){
   if(!window.firebase){
     setSync("bad","雲端連接程式未載入，請檢查網絡後重新整理");
     showError("雲端連接程式未載入，暫時睇唔到倉存。請檢查網絡，重新整理頁面再試。");
-    loaded = true; loadFailed = true; render();
+    loaded = true; loadFailed = true; renderBoth();
     return;
   }
   try{
@@ -484,21 +635,22 @@ function initFirebase(){
       logLine("connected="+connected);
     });
     itemsRef.on("value", function(snap){
-      items = L.normalizeAll(snap.val());
+      var parts = L.partition(snap.val());
+      items = parts.kitchen; clothes = parts.clothes;
       loaded = true; loadFailed = false;
-      logLine("items loaded: "+items.length);
-      render();
+      logLine("loaded: kitchen="+items.length+" clothes="+clothes.length);
+      renderBoth();
     }, function(err){
       loaded = true; loadFailed = true;
       setSync("bad","讀取倉存失敗");
       showError("讀取倉存失敗："+err.message+"。請檢查網絡後重新整理。");
-      render();
+      renderBoth();
     });
   }catch(e){
     loaded = true; loadFailed = true;
     setSync("bad","雲端初始化失敗");
     showError("雲端初始化失敗："+e.message);
-    render();
+    renderBoth();
   }
 }
 function requireDb(){
@@ -638,15 +790,15 @@ function quickStep(item, delta){
   logLine("quickStep "+item.name+" "+item.qty+" -> "+newQty);
   updateItem(item.id, patch).then(function(){
     clearError();
-    toast(item.name+" 而家 "+newQty+" "+item.unit+(newQty===0?"，已入要買清單":""));
+    toast(item.name+" 而家 "+newQty+" "+item.unit+(newQty===0 && item.type!=="clothes"?"，已入要買清單":""));
   }).catch(function(err){
     showError("改數量失敗，冇儲存到："+err.message);
   });
 }
 
 /* ---------- viewer ---------- */
-function openViewer(item, kind){
-  $("viewer-title").textContent = item.name + (kind==="locPhoto" ? "・位置相" : "・食材相");
+function openViewer(item, kind, photoLabel){
+  $("viewer-title").textContent = item.name + (kind==="locPhoto" ? "・位置相" : "・"+(photoLabel||"食材相"));
   $("viewer-sub").textContent = item.location ? "擺放位置："+item.location : "";
   var img = $("viewer-img");
   img.src = kind==="locPhoto" ? item.locPhoto : item.photo;
@@ -683,12 +835,12 @@ function compressPhoto(file){
     img.src = url;
   });
 }
-function bindPhoto(inputId, previewId, phId, key){
+function bindPhoto(inputId, previewId, phId, storeFn, key){
   $(inputId).addEventListener("change", function(e){
     var file = e.target.files && e.target.files[0];
     if(!file) return;
     compressPhoto(file).then(function(dataUrl){
-      formPhotos[key] = dataUrl;
+      storeFn()[key] = dataUrl;
       showPreview(previewId, phId, dataUrl);
       toast("相片已壓縮，儲存時一齊上傳");
     }).catch(function(err){ showError("相片處理失敗："+err.message); });
@@ -712,8 +864,8 @@ var formPhotos = {photo:"", locPhoto:""};
 $("f-unit").addEventListener("change", function(){
   $("custom-unit-field").hidden = $("f-unit").value !== "__custom__";
 });
-bindPhoto("f-photo","f-photo-preview","f-photo-ph","photo");
-bindPhoto("f-locphoto","f-locphoto-preview","f-locphoto-ph","locPhoto");
+bindPhoto("f-photo","f-photo-preview","f-photo-ph",function(){return formPhotos;},"photo");
+bindPhoto("f-locphoto","f-locphoto-preview","f-locphoto-ph",function(){return formPhotos;},"locPhoto");
 
 function openForm(opts){
   formState = {mode:opts.mode, item:opts.item || null};
@@ -790,6 +942,7 @@ $("item-form").addEventListener("submit", function(e){
     return;
   }
   var data = {
+    type:"kitchen",
     name:name, barcode:barcode, unit:unit,
     location:$("f-location").value.trim(),
     expiry:$("f-expiry").value || "",
@@ -1023,6 +1176,235 @@ function onCode(code){
   }
 }
 
+/* ---------- mode switch + clothes ---------- */
+function updateHeroStats(){
+  var unknown = !loaded || loadFailed;
+  if(mode === "clothes"){
+    $("hero-title").textContent = "衣物倉存";
+    $("hero-sub").textContent = "影相入倉，跟季節同邊個嘅衫搵，位置相話你知擺邊。";
+    $("stat-kinds-label").textContent = "樣衣物";
+    $("stat-instock-label").textContent = "總件數";
+    $("stat-buy-label").textContent = "有位置相";
+    $("stat-kinds").textContent = unknown ? "–" : clothes.length;
+    $("stat-instock").textContent = unknown ? "–" : clothes.reduce(function(s,c){ return s + c.qty; }, 0);
+    $("stat-buy").textContent = unknown ? "–" : clothes.filter(function(c){ return c.locPhoto; }).length;
+  }else{
+    $("hero-title").textContent = "廚房倉存";
+    $("hero-sub").textContent = "掃碼入倉出倉，一眼睇晒有咩、擺邊、幾時到期。";
+    $("stat-kinds-label").textContent = "樣食材";
+    $("stat-instock-label").textContent = "有貨";
+    $("stat-buy-label").textContent = "要買（數量 0）";
+    $("stat-kinds").textContent = unknown ? "–" : items.length;
+    $("stat-instock").textContent = unknown ? "–" : items.filter(function(i){ return i.qty > 0; }).length;
+    $("stat-buy").textContent = unknown ? "–" : L.buyList(items).length;
+  }
+}
+function renderBoth(){ render(); renderClothes(); updateHeroStats(); }
+function setMode(m){
+  mode = m;
+  document.body.classList.toggle("clothes-mode", m === "clothes");
+  $("kitchen-view").hidden = m !== "kitchen";
+  $("clothes-view").hidden = m !== "clothes";
+  $("mode-kitchen").setAttribute("aria-pressed", m === "kitchen" ? "true" : "false");
+  $("mode-clothes").setAttribute("aria-pressed", m === "clothes" ? "true" : "false");
+  document.title = m === "clothes" ? "衣物倉存" : "廚房倉存";
+  updateHeroStats();
+  logLine("mode=" + m);
+}
+$("mode-kitchen").addEventListener("click", function(){ setMode("kitchen"); });
+$("mode-clothes").addEventListener("click", function(){ setMode("clothes"); });
+
+function buildChips(containerId, values, get, set){
+  var box = $(containerId);
+  values.forEach(function(v){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "fchip"; b.textContent = v;
+    b.setAttribute("aria-pressed", get() === v ? "true" : "false");
+    b.addEventListener("click", function(){
+      set(v);
+      box.querySelectorAll(".fchip").forEach(function(c){ c.setAttribute("aria-pressed", c === b ? "true" : "false"); });
+      renderClothes();
+    });
+    box.appendChild(b);
+  });
+}
+buildChips("member-chips", ["全部"].concat(L.MEMBERS),
+  function(){ return memberFilter; }, function(v){ memberFilter = v; });
+buildChips("season-chips", ["全部"].concat(L.SEASONS),
+  function(){ return seasonFilter; }, function(v){ seasonFilter = v; });
+$("clothes-search").addEventListener("input", renderClothes);
+
+var SEASON_CLASS = {"春":"s-spring","夏":"s-summer","秋":"s-autumn","冬":"s-winter","四季":"s-all"};
+function clothCardHtml(c){
+  var zero = c.qty <= 0;
+  var thumb = c.photo
+    ? '<img class="thumb" src="'+esc(c.photo)+'" alt="'+esc(c.name)+'相片" data-cview="'+c.id+'" data-kind="photo">'
+    : '<div class="thumb thumb-ph" aria-hidden="true">'+esc(c.name.charAt(0))+'</div>';
+  var locPhoto = c.locPhoto
+    ? '<img class="loc-photo" src="'+esc(c.locPhoto)+'" alt="'+esc(c.name)+'擺放位置相" data-cview="'+c.id+'" data-kind="locPhoto">'
+    : "";
+  return '<article class="card'+(zero?" zero":"")+'" data-id="'+c.id+'">'
+    + '<div class="card-top">'+thumb
+    +   '<div class="card-main"><h3>'+esc(c.name)+'</h3>'
+    +     '<div style="margin:5px 0 2px"><span class="pill member">'+esc(c.member)+'</span> '
+    +       '<span class="pill '+(SEASON_CLASS[c.season]||"s-all")+'">'+esc(c.season)+'</span>'
+    +       (zero ? ' <span class="pill buy">數量 0</span>' : '')+'</div>'
+    +     '<div class="meta">'
+    +       (c.location ? '位置：<b>'+esc(c.location)+'</b><br>' : '位置：未填<br>')
+    +       (c.note ? '備註：'+esc(c.note)+'<br>' : '')
+    +       '入倉：'+fmtDate(c.createdAt)
+    +     '</div>'
+    +   '</div></div>'
+    + locPhoto
+    + '<div class="qty-row"><span class="qty-num'+(zero?" zero-num":"")+'">'+esc(c.qty)+'</span><span class="qty-unit">件</span>'
+    +   '<div class="stepper"><button class="step-btn" data-cstep="-1" data-id="'+c.id+'" aria-label="'+esc(c.name)+'減一" '+(zero?"disabled":"")+'>−</button>'
+    +   '<button class="step-btn" data-cstep="1" data-id="'+c.id+'" aria-label="'+esc(c.name)+'加一">＋</button></div></div>'
+    + '<div class="card-actions clothes-actions">'
+    +   '<button data-cact="edit" data-id="'+c.id+'">編輯</button>'
+    +   '<button class="act-del" data-cact="delete" data-id="'+c.id+'">刪除</button>'
+    + '</div></article>';
+}
+function renderClothes(){
+  var list = L.sortClothes(L.filterClothes(clothes, memberFilter, seasonFilter, $("clothes-search").value));
+  $("clothes-list-note").textContent =
+    (memberFilter === "全部" ? "全部成員" : memberFilter+"嘅衫") + "・" +
+    (seasonFilter === "全部" ? "全部季節" : seasonFilter) + "・" + list.length + " 樣";
+  var box = $("clothes-cards");
+  if(!loaded){
+    box.innerHTML = '<div class="empty"><b>載入緊衣物倉存…</b></div>';
+    return;
+  }
+  if(list.length === 0){
+    var msg;
+    if(loadFailed) msg = "<b>未能載入衣物倉存</b><br>唔代表冇衫，係連唔到雲端。請檢查網絡，重新整理頁面再試。";
+    else if(clothes.length === 0) msg = "<b>衣物倉存係空嘅</b><br>撳上面「新增衣物」，影低件衫同擺放位置入倉，唔使編號。";
+    else msg = "<b>呢個篩選冇衫</b><br>試下揀返「全部」，或者改搜尋字。";
+    box.innerHTML = '<div class="empty">'+msg+'</div>';
+    return;
+  }
+  box.innerHTML = list.map(clothCardHtml).join("");
+}
+function clothById(id){ for(var i=0;i<clothes.length;i++) if(clothes[i].id===id) return clothes[i]; return null; }
+$("clothes-cards").addEventListener("click", function(e){
+  var view = e.target.closest("[data-cview]");
+  if(view){
+    var c = clothById(view.getAttribute("data-cview"));
+    if(c) openViewer(c, view.getAttribute("data-kind"), "衣物相");
+    return;
+  }
+  var step = e.target.closest("[data-cstep]");
+  if(step){
+    var c2 = clothById(step.getAttribute("data-id"));
+    if(c2) quickStep(c2, Number(step.getAttribute("data-cstep")));
+    return;
+  }
+  var act = e.target.closest("[data-cact]");
+  if(act){
+    var c3 = clothById(act.getAttribute("data-id"));
+    if(!c3) return;
+    if(act.getAttribute("data-cact") === "edit"){ openClothForm(c3); return; }
+    if(act.getAttribute("data-armed") === "1"){
+      if(!requireDb()) return;
+      withTimeout(itemsRef.child(c3.id).remove(), 15000, "刪除").then(function(){
+        clearError(); toast("已刪除「"+c3.name+"」");
+      }).catch(function(err){ showError("刪除失敗："+err.message); });
+    }else{
+      act.setAttribute("data-armed", "1");
+      act.textContent = "真係刪除？再撳一次";
+      setTimeout(function(){
+        act.removeAttribute("data-armed");
+        act.textContent = "刪除";
+      }, 5000);
+    }
+  }
+});
+
+/* clothes form */
+var clothFormItem = null;
+var clothPhotos = {photo:"", locPhoto:""};
+(function fillClothSelects(){
+  $("c-member").innerHTML = L.MEMBERS.map(function(m){ return '<option value="'+m+'">'+m+'</option>'; }).join("");
+  $("c-season").innerHTML = L.SEASONS.map(function(s2){ return '<option value="'+s2+'">'+s2+'</option>'; }).join("");
+})();
+bindPhoto("c-photo","c-photo-preview","c-photo-ph",function(){return clothPhotos;},"photo");
+bindPhoto("c-locphoto","c-locphoto-preview","c-locphoto-ph",function(){return clothPhotos;},"locPhoto");
+function openClothForm(item){
+  clothFormItem = item || null;
+  clothPhotos = {photo:item ? item.photo : "", locPhoto:item ? item.locPhoto : ""};
+  showPreview("c-photo-preview","c-photo-ph",clothPhotos.photo);
+  showPreview("c-locphoto-preview","c-locphoto-ph",clothPhotos.locPhoto);
+  $("c-form-title").textContent = item ? "編輯衣物" : "新增衣物";
+  $("c-form-sub").textContent = item
+    ? "改名、邊個、季節、數量、位置或者相。"
+    : "影低件衫同擺放位置，之後跟季節同邊個嘅衫就搵得返。";
+  $("btn-c-save").textContent = item ? "儲存修改" : "確認入倉";
+  $("btn-c-delete").hidden = !item;
+  $("btn-c-delete").textContent = "刪除呢件衣物";
+  clothDeleteArmed = false;
+  $("c-name").value = item ? item.name : "";
+  $("c-member").value = item ? item.member : (memberFilter !== "全部" ? memberFilter : "爸爸");
+  $("c-season").value = item ? item.season : (seasonFilter !== "全部" ? seasonFilter : "四季");
+  $("c-qty").value = item ? item.qty : 1;
+  $("c-location").value = item ? item.location : "";
+  $("c-note").value = item ? item.note : "";
+  clearError();
+  $("clothes-form-overlay").classList.add("show");
+  setTimeout(function(){ if(!item) $("c-name").focus(); }, 80);
+}
+function closeClothForm(){ $("clothes-form-overlay").classList.remove("show"); }
+$("btn-clothes-add").addEventListener("click", function(){ openClothForm(null); });
+$("btn-c-cancel").addEventListener("click", closeClothForm);
+$("clothes-form").addEventListener("submit", function(e){
+  e.preventDefault();
+  if(!requireDb()) return;
+  var name = $("c-name").value.trim();
+  var qty = Number($("c-qty").value);
+  if(!name){ showError("要填名稱先入到倉。"); return; }
+  if(!isFinite(qty) || qty < 0){ showError("數量要係 0 或者以上嘅數字。"); return; }
+  if(!clothFormItem && qty <= 0){ showError("入倉數量要大過 0。"); return; }
+  var now = Date.now();
+  var data = {
+    type:"clothes", name:name,
+    member:$("c-member").value, season:$("c-season").value,
+    qty:qty, location:$("c-location").value.trim(), note:$("c-note").value.trim(),
+    photo:clothPhotos.photo || "", locPhoto:clothPhotos.locPhoto || "",
+    createdAt: clothFormItem ? (clothFormItem.createdAt || now) : now,
+    updatedAt: now
+  };
+  var btn = $("btn-c-save");
+  btn.disabled = true; btn.textContent = "儲存緊…";
+  var id = clothFormItem ? clothFormItem.id : itemsRef.push().key;
+  logLine("save cloth id="+id+" name="+name+" member="+data.member+" season="+data.season+" qty="+qty);
+  writeItem(id, data).then(function(){
+    clearError(); closeClothForm();
+    toast("「"+name+"」已入衣物倉存（"+data.member+"・"+data.season+"）");
+  }).catch(function(err){
+    showError("儲存失敗，冇入到倉："+err.message+"。請檢查網絡再試。");
+  }).then(function(){
+    btn.disabled = false;
+    btn.textContent = clothFormItem ? "儲存修改" : "確認入倉";
+  });
+});
+var clothDeleteArmed = false;
+$("btn-c-delete").addEventListener("click", function(){
+  var item = clothFormItem;
+  if(!item || !requireDb()) return;
+  if(!clothDeleteArmed){
+    clothDeleteArmed = true;
+    $("btn-c-delete").textContent = "真係刪除「"+item.name+"」？冇得復原。再撳一次確認";
+    setTimeout(function(){
+      clothDeleteArmed = false;
+      $("btn-c-delete").textContent = "刪除呢件衣物";
+    }, 5000);
+    return;
+  }
+  clothDeleteArmed = false;
+  withTimeout(itemsRef.child(item.id).remove(), 15000, "刪除").then(function(){
+    clearError(); closeClothForm();
+    toast("已刪除「"+item.name+"」");
+  }).catch(function(err){ showError("刪除失敗："+err.message); });
+});
+
 /* close overlays on backdrop tap (not scanner form mid-edit) */
 ["viewer-overlay"].forEach(function(id){
   $(id).addEventListener("click", function(e){
@@ -1030,8 +1412,8 @@ function onCode(code){
   });
 });
 
-logLine("廚房倉存 v2026.12.21.1 start, BarcodeDetector="+("BarcodeDetector" in window)+", ZXing="+!!window.ZXing+", firebase="+!!window.firebase);
-render();
+logLine("廚房・衣物倉存 v2026.12.21.2 start, BarcodeDetector="+("BarcodeDetector" in window)+", ZXing="+!!window.ZXing+", firebase="+!!window.firebase);
+renderBoth();
 initFirebase();
 })();
 </script>

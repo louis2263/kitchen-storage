@@ -133,7 +133,24 @@ body.clothes-mode .hero{background:linear-gradient(135deg,#4a2d5c,#7a4a8c 60%,#9
 .field input[type=text],.field input[type=number],.field input[type=date],.field select,.field textarea{
   width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);font-size:1.02rem;min-height:52px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.photo-box{display:flex;gap:12px;align-items:center}
+.photo-box{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.photo-btns{display:flex;gap:8px;flex-wrap:wrap;flex:1;min-width:150px}
+.photo-btns .file-btn{flex:1;white-space:nowrap}
+.file-btn.album{background:var(--surface2);color:var(--ink);border:1.5px solid var(--line)}
+.loc-note{background:var(--chip);border-radius:12px;padding:10px 14px;font-weight:600;line-height:1.6;font-size:.9rem;margin-top:10px}
+.loc-convert{width:100%;margin-top:10px;background:var(--surface);border:2px dashed var(--teal);color:var(--teal-d);border-radius:14px;font-weight:800;padding:12px;min-height:52px}
+@media (prefers-color-scheme:dark){.loc-convert{color:var(--teal)}}
+.loc-lib-btn{width:100%;margin-top:10px;background:var(--surface);border:2px dashed var(--line);border-radius:16px;padding:13px;font-weight:700;font-size:1rem;color:var(--teal-d)}
+@media (prefers-color-scheme:dark){.loc-lib-btn{color:var(--teal)}}
+.loc-row{display:flex;gap:12px;align-items:center;background:var(--surface2);border-radius:16px;padding:12px;margin-bottom:10px}
+.loc-row img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:0 0 auto;border:1px solid var(--line)}
+.loc-row .loc-ph{width:64px;height:64px;border-radius:12px;background:var(--chip);display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:900;color:var(--teal);flex:0 0 auto}
+.loc-row-main{flex:1;min-width:0}
+.loc-row-main b{font-size:1.05rem;overflow-wrap:anywhere}
+.loc-row-main span{display:block;color:var(--muted);font-size:.85rem;margin-top:2px;line-height:1.5}
+.loc-row-btns{display:flex;flex-direction:column;gap:6px}
+.loc-row-btns button{border-radius:10px;padding:8px 14px;font-weight:800;background:var(--surface);min-height:44px}
+.loc-row-btns .loc-del{color:var(--red)}
 .photo-preview{width:84px;height:84px;border-radius:14px;object-fit:cover;background:var(--chip);border:1px solid var(--line);flex:0 0 auto}
 .photo-ph{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.8rem;text-align:center;padding:6px}
 .file-btn{display:inline-flex;align-items:center;justify-content:center;background:var(--chip);color:var(--teal-d);font-weight:800;border-radius:12px;padding:12px 16px;min-height:52px;cursor:pointer}
@@ -200,6 +217,7 @@ details.debug summary{font-weight:800;cursor:pointer;min-height:36px;display:fle
     </button>
   </div>
   <button class="manual-btn" id="btn-manual">＋ 手動新增散貨（冬菇、雞蛋呢啲冇 barcode）</button>
+  <button class="loc-lib-btn" id="btn-loc-lib-kitchen">位置庫：櫃桶／雪櫃格共用一張相，慳儲存</button>
 
   <nav class="tabs" role="tablist" aria-label="清單">
     <button class="tab" role="tab" data-tab="stock" aria-selected="true">倉存清單</button>
@@ -215,6 +233,7 @@ details.debug summary{font-weight:800;cursor:pointer;min-height:36px;display:fle
 
   <div id="clothes-view" hidden>
     <button class="big-btn btn-clothes-add" id="btn-clothes-add">＋ 新增衣物<small>影相就可以，唔使編號、唔使掃碼</small></button>
+    <button class="loc-lib-btn" id="btn-loc-lib-clothes">位置庫：衣櫃／收納箱共用一張相，慳儲存</button>
     <div class="chip-row" id="member-chips"><span class="chip-label">邊個嘅衫：</span></div>
     <div class="chip-row" id="season-chips"><span class="chip-label">季節：</span></div>
     <input class="search" id="clothes-search" type="search" placeholder="搜尋名稱、位置或者備註…" aria-label="搜尋衣物" style="margin-top:12px">
@@ -227,7 +246,7 @@ details.debug summary{font-weight:800;cursor:pointer;min-height:36px;display:fle
     <pre id="debug-log"></pre>
   </details>
 </div>
-<div class="version">v2026.12.21.2</div>
+<div class="version">v2026.12.22.1</div>
 <div class="toast" id="toast"></div>
 
 <!-- scanner -->
@@ -275,9 +294,41 @@ details.debug summary{font-weight:800;cursor:pointer;min-height:36px;display:fle
         <label for="f-unit-custom">自訂單位</label>
         <input id="f-unit-custom" type="text" placeholder="打你想用嘅單位" autocomplete="off">
       </div>
-      <div class="field">
-        <label for="f-location">擺放位置 <span class="hint">（自由寫，例如：雪櫃上格、儲物櫃第二層）</span></label>
-        <input id="f-location" type="text" placeholder="擺喺邊？" autocomplete="off">
+<div class="field">
+        <label for="f-loc-select">擺放位置 <span class="hint">（揀位置庫共用一張相，慳儲存）</span></label>
+        <select id="f-loc-select"></select>
+        <div id="f-loc-custom" hidden>
+          <input id="f-location" type="text" placeholder="自己寫位置，例如：雪櫃上格、儲物櫃第二層" autocomplete="off" style="margin-top:10px">
+          <div class="photo-box" style="margin-top:10px">
+            <img class="photo-preview" id="f-locphoto-preview" alt="位置相預覽" hidden>
+            <div class="photo-preview photo-ph" id="f-locphoto-ph">未有相</div>
+            <div class="photo-btns">
+              <label class="file-btn" for="f-locphoto">影位置相</label>
+              <input class="hidden-file" id="f-locphoto" type="file" accept="image/*" capture="environment">
+              <label class="file-btn album" for="f-locphoto-album">喺相簿揀</label>
+              <input class="hidden-file" id="f-locphoto-album" type="file" accept="image/*">
+            </div>
+          </div>
+          <button type="button" class="loc-convert" id="f-loc-convert" hidden>將呢個位置相轉入位置庫共用（之後其他貨唔使再影）</button>
+        </div>
+        <div id="f-loc-new" hidden>
+          <input id="f-loc-new-name" type="text" placeholder="新位置名，例如：廚房上櫃左邊" autocomplete="off" style="margin-top:10px">
+          <div class="photo-box" style="margin-top:10px">
+            <img class="photo-preview" id="f-newloc-preview" alt="新位置相預覽" hidden>
+            <div class="photo-preview photo-ph" id="f-newloc-ph">未有相</div>
+            <div class="photo-btns">
+              <label class="file-btn" for="f-newloc-photo">影櫃桶相</label>
+              <input class="hidden-file" id="f-newloc-photo" type="file" accept="image/*" capture="environment">
+              <label class="file-btn album" for="f-newloc-photo-album">喺相簿揀</label>
+              <input class="hidden-file" id="f-newloc-photo-album" type="file" accept="image/*">
+            </div>
+          </div>
+        </div>
+        <div class="photo-box" id="f-loc-shared" style="margin-top:10px" hidden>
+          <img class="photo-preview" id="f-loc-preview" alt="共用位置相預覽" hidden>
+          <div class="photo-preview photo-ph" id="f-loc-preview-ph">未有相</div>
+          <div class="loc-note" id="f-loc-note" style="flex:1;margin-top:0"></div>
+        </div>
       </div>
       <div class="field">
         <label for="f-expiry">到期日 <span class="hint">（冇就留空）</span></label>
@@ -292,17 +343,12 @@ details.debug summary{font-weight:800;cursor:pointer;min-height:36px;display:fle
         <div class="photo-box">
           <img class="photo-preview" id="f-photo-preview" alt="食材相預覽" hidden>
           <div class="photo-preview photo-ph" id="f-photo-ph">未有相</div>
-          <label class="file-btn" for="f-photo">影相 / 揀圖</label>
-          <input class="hidden-file" id="f-photo" type="file" accept="image/*" capture="environment">
-        </div>
-      </div>
-      <div class="field">
-        <label>位置相 <span class="hint">（影低擺邊，下次易搵）</span></label>
-        <div class="photo-box">
-          <img class="photo-preview" id="f-locphoto-preview" alt="位置相預覽" hidden>
-          <div class="photo-preview photo-ph" id="f-locphoto-ph">未有相</div>
-          <label class="file-btn" for="f-locphoto">影相 / 揀圖</label>
-          <input class="hidden-file" id="f-locphoto" type="file" accept="image/*" capture="environment">
+          <div class="photo-btns">
+            <label class="file-btn" for="f-photo">影相</label>
+            <input class="hidden-file" id="f-photo" type="file" accept="image/*" capture="environment">
+            <label class="file-btn album" for="f-photo-album">喺相簿揀</label>
+            <input class="hidden-file" id="f-photo-album" type="file" accept="image/*">
+          </div>
         </div>
       </div>
       <div class="sheet-actions">
@@ -338,26 +384,53 @@ details.debug summary{font-weight:800;cursor:pointer;min-height:36px;display:fle
         <label for="c-qty">數量（件）*</label>
         <input id="c-qty" type="number" min="0" step="1" required inputmode="numeric">
       </div>
-      <div class="field">
-        <label for="c-location">擺放位置 <span class="hint">（自由寫，例如：主人房衣櫃上格、床下收納箱）</span></label>
-        <input id="c-location" type="text" placeholder="擺喺邊？" autocomplete="off">
-      </div>
-      <div class="field">
-        <label>衣物相</label>
-        <div class="photo-box">
-          <img class="photo-preview" id="c-photo-preview" alt="衣物相預覽" hidden>
-          <div class="photo-preview photo-ph" id="c-photo-ph">未有相</div>
-          <label class="file-btn" for="c-photo">影相 / 揀圖</label>
-          <input class="hidden-file" id="c-photo" type="file" accept="image/*" capture="environment">
+<div class="field">
+        <label for="c-loc-select">擺放位置 <span class="hint">（揀位置庫共用一張相，慳儲存）</span></label>
+        <select id="c-loc-select"></select>
+        <div id="c-loc-custom" hidden>
+          <input id="c-location" type="text" placeholder="自己寫位置，例如：主人房衣櫃上格、床下收納箱" autocomplete="off" style="margin-top:10px">
+          <div class="photo-box" style="margin-top:10px">
+            <img class="photo-preview" id="c-locphoto-preview" alt="位置相預覽" hidden>
+            <div class="photo-preview photo-ph" id="c-locphoto-ph">未有相</div>
+            <div class="photo-btns">
+              <label class="file-btn" for="c-locphoto">影位置相</label>
+              <input class="hidden-file" id="c-locphoto" type="file" accept="image/*" capture="environment">
+              <label class="file-btn album" for="c-locphoto-album">喺相簿揀</label>
+              <input class="hidden-file" id="c-locphoto-album" type="file" accept="image/*">
+            </div>
+          </div>
+          <button type="button" class="loc-convert" id="c-loc-convert" hidden>將呢個位置相轉入位置庫共用（之後其他貨唔使再影）</button>
+        </div>
+        <div id="c-loc-new" hidden>
+          <input id="c-loc-new-name" type="text" placeholder="新位置名，例如：主人房衣櫃上格" autocomplete="off" style="margin-top:10px">
+          <div class="photo-box" style="margin-top:10px">
+            <img class="photo-preview" id="c-newloc-preview" alt="新位置相預覽" hidden>
+            <div class="photo-preview photo-ph" id="c-newloc-ph">未有相</div>
+            <div class="photo-btns">
+              <label class="file-btn" for="c-newloc-photo">影櫃桶相</label>
+              <input class="hidden-file" id="c-newloc-photo" type="file" accept="image/*" capture="environment">
+              <label class="file-btn album" for="c-newloc-photo-album">喺相簿揀</label>
+              <input class="hidden-file" id="c-newloc-photo-album" type="file" accept="image/*">
+            </div>
+          </div>
+        </div>
+        <div class="photo-box" id="c-loc-shared" style="margin-top:10px" hidden>
+          <img class="photo-preview" id="c-loc-preview" alt="共用位置相預覽" hidden>
+          <div class="photo-preview photo-ph" id="c-loc-preview-ph">未有相</div>
+          <div class="loc-note" id="c-loc-note" style="flex:1;margin-top:0"></div>
         </div>
       </div>
       <div class="field">
-        <label>位置相 <span class="hint">（影低擺邊，換季易搵）</span></label>
+        <label>衣物相 <span class="hint">（可以喺相簿揀返著喺身嘅相，唔使即影）</span></label>
         <div class="photo-box">
-          <img class="photo-preview" id="c-locphoto-preview" alt="位置相預覽" hidden>
-          <div class="photo-preview photo-ph" id="c-locphoto-ph">未有相</div>
-          <label class="file-btn" for="c-locphoto">影相 / 揀圖</label>
-          <input class="hidden-file" id="c-locphoto" type="file" accept="image/*" capture="environment">
+          <img class="photo-preview" id="c-photo-preview" alt="衣物相預覽" hidden>
+          <div class="photo-preview photo-ph" id="c-photo-ph">未有相</div>
+          <div class="photo-btns">
+            <label class="file-btn" for="c-photo">影相</label>
+            <input class="hidden-file" id="c-photo" type="file" accept="image/*" capture="environment">
+            <label class="file-btn album" for="c-photo-album">喺相簿揀</label>
+            <input class="hidden-file" id="c-photo-album" type="file" accept="image/*">
+          </div>
         </div>
       </div>
       <div class="field">
@@ -369,6 +442,50 @@ details.debug summary{font-weight:800;cursor:pointer;min-height:36px;display:fle
         <button type="submit" class="btn-save" id="btn-c-save" style="background:#7a4a8c">確認入倉</button>
       </div>
       <button type="button" class="btn-delete" id="btn-c-delete" hidden>刪除呢件衣物</button>
+    </form>
+  </div>
+</div>
+
+<!-- location library -->
+<div class="overlay" id="locations-overlay" role="dialog" aria-modal="true" aria-label="位置庫">
+  <div class="sheet">
+    <h2 id="locations-title">位置庫</h2>
+    <p class="sub">一個櫃桶影一張相入庫，幾十樣貨共用同一張，慳儲存。改位置名或者相，所有關聯嘅貨一齊更新。</p>
+    <div id="locations-list"></div>
+    <button type="button" class="manual-btn" id="btn-loc-add">＋ 新增位置（影櫃桶相入庫）</button>
+    <div class="sheet-actions" style="grid-template-columns:1fr">
+      <button class="btn-cancel" id="btn-locations-close">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- location form -->
+<div class="overlay" id="location-form-overlay" role="dialog" aria-modal="true" aria-label="位置資料">
+  <div class="sheet">
+    <h2 id="loc-form-title">新增位置</h2>
+    <p class="sub" id="loc-form-sub">改個名、影一張櫃桶相，之後入貨揀返呢個位置就得，唔使再影。</p>
+    <form id="location-form">
+      <div class="field">
+        <label for="loc-name">位置名 *</label>
+        <input id="loc-name" type="text" required placeholder="例如：廚房上櫃左邊、主人房衣櫃上格" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>位置相</label>
+        <div class="photo-box">
+          <img class="photo-preview" id="loc-photo-preview" alt="位置相預覽" hidden>
+          <div class="photo-preview photo-ph" id="loc-photo-ph">未有相</div>
+          <div class="photo-btns">
+            <label class="file-btn" for="loc-photo">影相</label>
+            <input class="hidden-file" id="loc-photo" type="file" accept="image/*" capture="environment">
+            <label class="file-btn album" for="loc-photo-album">喺相簿揀</label>
+            <input class="hidden-file" id="loc-photo-album" type="file" accept="image/*">
+          </div>
+        </div>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" class="btn-cancel" id="btn-loc-cancel">取消</button>
+        <button type="submit" class="btn-save" id="btn-loc-save">儲存位置</button>
+      </div>
     </form>
   </div>
 </div>
@@ -424,6 +541,7 @@ var KitchenLogic = (function(){
       qty: Math.max(0, num(raw.qty, 0)),
       unit: str(raw.unit).trim() || "件",
       location: str(raw.location).trim(),
+      locationId: str(raw.locationId).trim(),
       expiry: /^\d{4}-\d{2}-\d{2}$/.test(str(raw.expiry)) ? str(raw.expiry) : "",
       photo: str(raw.photo),
       locPhoto: str(raw.locPhoto),
@@ -500,10 +618,10 @@ var KitchenLogic = (function(){
     var scale = Math.min(1, maxSide / Math.max(w,h));
     return {w: Math.max(1, Math.round(w*scale)), h: Math.max(1, Math.round(h*scale))};
   }
-  function matches(item, q){
+  function matches(item, q, locName){
     q = str(q).trim().toLowerCase();
     if(!q) return true;
-    return (item.name + " " + item.location + " " + item.barcode + " " + item.unit).toLowerCase().indexOf(q) !== -1;
+    return (item.name + " " + item.location + " " + str(locName) + " " + item.barcode + " " + item.unit).toLowerCase().indexOf(q) !== -1;
   }
   var MEMBERS = ["爸爸","媽媽","仔仔","囡囡"];
   var SEASONS = ["春","夏","秋","冬","四季"];
@@ -518,6 +636,7 @@ var KitchenLogic = (function(){
       season: SEASONS.indexOf(season) !== -1 ? season : "四季",
       qty: Math.max(0, num(raw.qty, 0)),
       location: str(raw.location).trim(),
+      locationId: str(raw.locationId).trim(),
       note: str(raw.note).trim(),
       photo: str(raw.photo),
       locPhoto: str(raw.locPhoto),
@@ -525,28 +644,91 @@ var KitchenLogic = (function(){
       updatedAt: num(raw.updatedAt, 0)
     };
   }
-  /* Clothes live in the same kitchen/items node with type:"clothes",
-     so the existing Firebase rule covers both — no rule change needed. */
+  /* Clothes and shared locations live in the same kitchen/items node
+     (type:"clothes" / type:"location"), so the existing Firebase rule
+     covers everything — no rule change needed. A location record holds
+     one name + one photo; items link by locationId and store no copy of
+     the photo, so one drawer photo serves dozens of items. Items from
+     before the location library keep their own location text + locPhoto
+     and still display (legacy fallback in resolveLocation). */
+  function normalizeLocation(id, raw){
+    raw = raw || {};
+    return {
+      id: str(id), type: "location",
+      name: str(raw.name).trim() || "（未命名位置）",
+      photo: str(raw.photo),
+      scope: raw.scope === "clothes" ? "clothes" : "kitchen",
+      createdAt: num(raw.createdAt, 0),
+      updatedAt: num(raw.updatedAt, 0)
+    };
+  }
   function partition(obj){
-    var kitchen = [], clothes = [];
-    if(!obj || typeof obj !== "object") return {kitchen:kitchen, clothes:clothes};
+    var kitchen = [], clothes = [], locations = [];
+    if(!obj || typeof obj !== "object") return {kitchen:kitchen, clothes:clothes, locations:locations};
     Object.keys(obj).forEach(function(k){
       var raw = obj[k] || {};
       if(raw.type === "clothes") clothes.push(normalizeCloth(k, raw));
+      else if(raw.type === "location") locations.push(normalizeLocation(k, raw));
       else kitchen.push(normalizeItem(k, raw));
     });
-    return {kitchen:kitchen, clothes:clothes};
+    return {kitchen:kitchen, clothes:clothes, locations:locations};
   }
-  function matchesCloth(c, q){
+  function findLocation(locations, id){
+    if(!id) return null;
+    for(var i=0;i<locations.length;i++) if(locations[i].id === id) return locations[i];
+    return null;
+  }
+  function findLocationByName(locations, name, scope){
+    name = str(name).trim();
+    if(!name) return null;
+    for(var i=0;i<locations.length;i++){
+      if(locations[i].scope === scope && locations[i].name === name) return locations[i];
+    }
+    return null;
+  }
+  /* Display name/photo for an item: linked location wins (so renaming or
+     re-photographing a location updates every linked item at once);
+     legacy own text/photo is the fallback. */
+  function resolveLocation(item, locations){
+    var loc = item && item.locationId ? findLocation(locations || [], item.locationId) : null;
+    if(loc) return {name:loc.name, photo:loc.photo, linked:true, locationId:loc.id};
+    return {name:str(item && item.location).trim(), photo:str(item && item.locPhoto), linked:false, locationId:""};
+  }
+  function linkedItems(locationId, kitchen, clothes){
+    return (kitchen || []).concat(clothes || []).filter(function(i){ return i.locationId === locationId; });
+  }
+  /* Renaming a location: refresh the denormalised location text on linked
+     items (search keeps working); photo changes need no item writes. */
+  function buildRenameUpdates(location, newName, kitchen, clothes){
+    var updates = {};
+    linkedItems(location.id, kitchen, clothes).forEach(function(i){
+      updates[i.id + "/location"] = newName;
+    });
+    return updates;
+  }
+  /* Deleting a location: linked items keep the name and get their own copy
+     of the photo back (legacy fields), so nothing loses its location
+     display; then the location record itself is removed (null). */
+  function buildDeleteLocationUpdates(location, kitchen, clothes){
+    var updates = {};
+    linkedItems(location.id, kitchen, clothes).forEach(function(i){
+      updates[i.id + "/location"] = location.name;
+      updates[i.id + "/locPhoto"] = location.photo || "";
+      updates[i.id + "/locationId"] = "";
+    });
+    updates[location.id] = null;
+    return updates;
+  }
+  function matchesCloth(c, q, locName){
     q = str(q).trim().toLowerCase();
     if(!q) return true;
-    return (c.name + " " + c.location + " " + c.note + " " + c.member + " " + c.season).toLowerCase().indexOf(q) !== -1;
+    return (c.name + " " + c.location + " " + str(locName) + " " + c.note + " " + c.member + " " + c.season).toLowerCase().indexOf(q) !== -1;
   }
-  function filterClothes(list, member, season, q){
+  function filterClothes(list, member, season, q, locations){
     return list.filter(function(c){
       if(member && member !== "全部" && c.member !== member) return false;
       if(season && season !== "全部" && c.season !== season) return false;
-      return matchesCloth(c, q);
+      return matchesCloth(c, q, resolveLocation(c, locations || []).name);
     });
   }
   function sortClothes(list){
@@ -558,7 +740,10 @@ var KitchenLogic = (function(){
   }
   return {UNITS:UNITS, normalizeItem:normalizeItem, normalizeAll:normalizeAll, findByBarcode:findByBarcode,
     daysUntil:daysUntil, expiryState:expiryState, sortStock:sortStock, sortByExpiry:sortByExpiry,
-    sortByQty:sortByQty, buyList:buyList, applyIn:applyIn, applyOut:applyOut, calcResize:calcResize, matches:matches, MEMBERS:MEMBERS, SEASONS:SEASONS, normalizeCloth:normalizeCloth, partition:partition, filterClothes:filterClothes, sortClothes:sortClothes};
+    sortByQty:sortByQty, buyList:buyList, applyIn:applyIn, applyOut:applyOut, calcResize:calcResize, matches:matches, normalizeLocation:normalizeLocation, findLocation:findLocation,
+    findLocationByName:findLocationByName, resolveLocation:resolveLocation,
+    linkedItems:linkedItems, buildRenameUpdates:buildRenameUpdates,
+    buildDeleteLocationUpdates:buildDeleteLocationUpdates, MEMBERS:MEMBERS, SEASONS:SEASONS, normalizeCloth:normalizeCloth, partition:partition, filterClothes:filterClothes, sortClothes:sortClothes};
 })();
 </script>
 
@@ -602,6 +787,7 @@ var firebaseConfig = {
 var db = null, itemsRef = null, connected = false;
 var items = [];
 var clothes = [];
+var locations = [];
 var mode = "kitchen";
 var memberFilter = "全部", seasonFilter = "全部";
 var loaded = false;
@@ -636,9 +822,9 @@ function initFirebase(){
     });
     itemsRef.on("value", function(snap){
       var parts = L.partition(snap.val());
-      items = parts.kitchen; clothes = parts.clothes;
+      items = parts.kitchen; clothes = parts.clothes; locations = parts.locations;
       loaded = true; loadFailed = false;
-      logLine("loaded: kitchen="+items.length+" clothes="+clothes.length);
+      logLine("loaded: kitchen="+items.length+" clothes="+clothes.length+" locations="+locations.length);
       renderBoth();
     }, function(err){
       loaded = true; loadFailed = true;
@@ -684,7 +870,7 @@ function visibleItems(){
   else if(currentTab === "qty") list = L.sortByQty(items);
   else if(currentTab === "buy") list = L.buyList(items);
   else list = L.sortStock(items);
-  return list.filter(function(i){ return L.matches(i,q); });
+  return list.filter(function(i){ return L.matches(i,q,resolveLoc(i).name); });
 }
 function cardHtml(item){
   var ex = L.expiryState(item);
@@ -695,14 +881,15 @@ function cardHtml(item){
   var pills = "";
   if(zero) pills += '<span class="pill buy">要買</span> ';
   if(item.expiry && !zero) pills += '<span class="pill '+ex.cls+'">'+esc(ex.label)+'</span>';
-  var locPhoto = item.locPhoto
-    ? '<img class="loc-photo" src="'+esc(item.locPhoto)+'" alt="'+esc(item.name)+'擺放位置相" data-view="'+item.id+'" data-kind="locPhoto">'
+  var rl = resolveLoc(item);
+  var locPhoto = rl.photo
+    ? '<img class="loc-photo" src="'+esc(rl.photo)+'" alt="'+esc(rl.name||item.name)+'擺放位置相" data-view="'+item.id+'" data-kind="locPhoto">'
     : "";
   return '<article class="card'+(zero?" zero":"")+'" data-id="'+item.id+'">'
     + '<div class="card-top">'+thumb
     +   '<div class="card-main"><h3>'+esc(item.name)+'</h3>'
     +     '<div class="meta">'
-    +       (item.location ? '位置：<b>'+esc(item.location)+'</b><br>' : '位置：未填<br>')
+    +       (rl.name ? '位置：<b>'+esc(rl.name)+'</b>'+(rl.linked?'（位置庫共用）':'')+'<br>' : '位置：未填<br>')
     +       (item.expiry ? '到期：<b>'+esc(item.expiry)+'</b>　' : '到期：冇填　')
     +       '入倉：'+fmtDate(item.stockedAt)
     +       (item.barcode ? '<br>條碼：'+esc(item.barcode) : '<br>散貨（冇條碼）')
@@ -757,6 +944,8 @@ document.querySelectorAll(".tab").forEach(function(tab){
 });
 $("search").addEventListener("input", render);
 function byId(id){ for(var i=0;i<items.length;i++) if(items[i].id===id) return items[i]; return null; }
+function locById(id){ return L.findLocation(locations, id); }
+function resolveLoc(item){ return L.resolveLocation(item, locations); }
 
 $("cards").addEventListener("click", function(e){
   var view = e.target.closest("[data-view]");
@@ -798,10 +987,11 @@ function quickStep(item, delta){
 
 /* ---------- viewer ---------- */
 function openViewer(item, kind, photoLabel){
+  var rl = resolveLoc(item);
   $("viewer-title").textContent = item.name + (kind==="locPhoto" ? "・位置相" : "・"+(photoLabel||"食材相"));
-  $("viewer-sub").textContent = item.location ? "擺放位置："+item.location : "";
+  $("viewer-sub").textContent = rl.name ? "擺放位置："+rl.name+(rl.linked?"（位置庫共用，改相全部貨一齊更新）":"") : "";
   var img = $("viewer-img");
-  img.src = kind==="locPhoto" ? item.locPhoto : item.photo;
+  img.src = kind==="locPhoto" ? rl.photo : item.photo;
   img.alt = item.name + (kind==="locPhoto" ? "擺放位置相" : "相片");
   $("viewer-overlay").classList.add("show");
 }
@@ -847,11 +1037,294 @@ function bindPhoto(inputId, previewId, phId, storeFn, key){
     e.target.value = "";
   });
 }
+function bindPhotoPair(cameraId, albumId, previewId, phId, storeFn, key){
+  bindPhoto(cameraId, previewId, phId, storeFn, key);
+  bindPhoto(albumId, previewId, phId, storeFn, key);
+}
 function showPreview(previewId, phId, src){
   var img = $(previewId), ph = $(phId);
   if(src){ img.src = src; img.hidden = false; ph.hidden = true; }
   else { img.removeAttribute("src"); img.hidden = true; ph.hidden = false; }
 }
+
+
+/* ---------- shared location library （位置庫） ----------
+   One location record = one name + one photo, shared by many items via
+   locationId. Items store no photo copy when linked, saving storage.
+   Legacy items (own location text + locPhoto, no locationId) keep
+   displaying and can be converted into the library from the edit form. */
+var locPickers = {
+  f:{scope:"kitchen", customPhoto:"", newPhoto:"", item:null},
+  c:{scope:"clothes", customPhoto:"", newPhoto:"", item:null}
+};
+function locationsForScope(scope){
+  return locations.filter(function(l){ return l.scope === scope; })
+    .sort(function(a,b){ return a.name.localeCompare(b.name,"zh-HK"); });
+}
+function refreshLocOptions(prefix){
+  var sel = $(prefix+"-loc-select");
+  if(!sel) return;
+  var current = sel.value;
+  var scope = locPickers[prefix].scope;
+  var opts = '<option value="__none__">未填位置</option>';
+  locationsForScope(scope).forEach(function(l){
+    var n = L.linkedItems(l.id, items, clothes).length;
+    opts += '<option value="'+esc(l.id)+'">位置庫：'+esc(l.name)+'（'+n+' 樣貨共用）</option>';
+  });
+  opts += '<option value="__new__">＋ 新建位置（影櫃桶相入庫，之後共用）</option>';
+  opts += '<option value="__custom__">自己寫位置（唔入位置庫）</option>';
+  sel.innerHTML = opts;
+  var values = ["__none__","__new__","__custom__"].concat(locationsForScope(scope).map(function(l){return l.id;}));
+  sel.value = values.indexOf(current) !== -1 ? current : "__none__";
+  syncPickerUI(prefix);
+}
+function syncPickerUI(prefix){
+  var sel = $(prefix+"-loc-select");
+  if(!sel) return;
+  var v = sel.value;
+  $(prefix+"-loc-custom").hidden = v !== "__custom__";
+  $(prefix+"-loc-new").hidden = v !== "__new__";
+  var shared = $(prefix+"-loc-shared");
+  if(v !== "__none__" && v !== "__new__" && v !== "__custom__"){
+    var loc = locById(v);
+    shared.hidden = false;
+    showPreview(prefix+"-loc-preview", prefix+"-loc-preview-ph", loc ? loc.photo : "");
+    var n = loc ? L.linkedItems(loc.id, items, clothes).length : 0;
+    $(prefix+"-loc-note").textContent = loc
+      ? "共用位置相，唔使再影。而家有 "+n+" 樣貨用緊「"+loc.name+"」，喺位置庫改名或者改相，全部一齊更新。"
+      : "呢個位置已經唔存在，請揀過另一個。";
+  }else{
+    shared.hidden = true;
+  }
+  var picker = locPickers[prefix];
+  $(prefix+"-loc-convert").hidden = !(v === "__custom__" && picker.item);
+}
+function setPickerFromItem(prefix, item){
+  var picker = locPickers[prefix];
+  picker.item = item || null;
+  picker.newPhoto = "";
+  $(prefix+"-loc-new-name").value = "";
+  showPreview(prefix+"-newloc-preview", prefix+"-newloc-ph", "");
+  var linked = item && item.locationId ? locById(item.locationId) : null;
+  if(linked){
+    picker.customPhoto = "";
+    $(prefix+"-location").value = "";
+    showPreview(prefix+"-locphoto-preview", prefix+"-locphoto-ph", "");
+    refreshLocOptions(prefix);
+    $(prefix+"-loc-select").value = linked.id;
+  }else if(item && (item.location || item.locPhoto)){
+    /* legacy own location: keep as-is until user converts or re-picks */
+    picker.customPhoto = item.locPhoto || "";
+    $(prefix+"-location").value = item.location || "";
+    showPreview(prefix+"-locphoto-preview", prefix+"-locphoto-ph", picker.customPhoto);
+    refreshLocOptions(prefix);
+    $(prefix+"-loc-select").value = "__custom__";
+  }else{
+    picker.customPhoto = "";
+    $(prefix+"-location").value = "";
+    showPreview(prefix+"-locphoto-preview", prefix+"-locphoto-ph", "");
+    refreshLocOptions(prefix);
+    $(prefix+"-loc-select").value = locationsForScope(picker.scope).length ? "__none__" : "__new__";
+  }
+  syncPickerUI(prefix);
+}
+function createOrReuseLocation(scope, name, photo){
+  var existing = L.findLocationByName(locations, name, scope);
+  if(existing) return Promise.resolve({loc:existing, reused:true});
+  var now = Date.now();
+  var id = itemsRef.push().key;
+  var rec = {type:"location", name:name, photo:photo||"", scope:scope, createdAt:now, updatedAt:now};
+  logLine("create location id="+id+" name="+name+" scope="+scope+" photoKB~"+Math.round((photo||"").length*3/4/1024));
+  return writeItem(id, rec).then(function(){
+    var loc = L.normalizeLocation(id, rec);
+    if(!locById(id)) locations.push(loc);
+    return {loc:loc, reused:false};
+  });
+}
+/* Resolve picker to the fields stored on the item. Linked items store
+   locationId + name snapshot and NO photo copy (the saving). */
+function resolvePicker(prefix){
+  var picker = locPickers[prefix];
+  var v = $(prefix+"-loc-select").value;
+  if(v === "__none__") return Promise.resolve({locationId:"", location:"", locPhoto:""});
+  if(v === "__custom__"){
+    return Promise.resolve({locationId:"", location:$(prefix+"-location").value.trim(), locPhoto:picker.customPhoto||""});
+  }
+  if(v === "__new__"){
+    var name = $(prefix+"-loc-new-name").value.trim();
+    if(!name) return Promise.reject(new Error("新建位置要改個名，例如「廚房上櫃左邊」。"));
+    return createOrReuseLocation(picker.scope, name, picker.newPhoto).then(function(r){
+      if(r.reused) toast("位置庫已經有「"+r.loc.name+"」，直接共用，唔使重複影");
+      return {locationId:r.loc.id, location:r.loc.name, locPhoto:""};
+    });
+  }
+  var loc = locById(v);
+  if(!loc) return Promise.reject(new Error("揀咗嘅位置已經唔存在，請揀過另一個位置。"));
+  return Promise.resolve({locationId:loc.id, location:loc.name, locPhoto:""});
+}
+function setupLocPicker(prefix){
+  var picker = locPickers[prefix];
+  $(prefix+"-loc-select").addEventListener("change", function(){ syncPickerUI(prefix); });
+  bindPhotoPair(prefix+"-locphoto", prefix+"-locphoto-album",
+    prefix+"-locphoto-preview", prefix+"-locphoto-ph",
+    function(){ return picker; }, "customPhoto");
+  bindPhotoPair(prefix+"-newloc-photo", prefix+"-newloc-photo-album",
+    prefix+"-newloc-preview", prefix+"-newloc-ph",
+    function(){ return picker; }, "newPhoto");
+  $(prefix+"-loc-convert").addEventListener("click", function(){
+    var item = picker.item;
+    if(!item || !requireDb()) return;
+    var name = $(prefix+"-location").value.trim() || (item.name + "嘅位置");
+    var btn = $(prefix+"-loc-convert");
+    btn.disabled = true; btn.textContent = "轉入位置庫緊…";
+    createOrReuseLocation(picker.scope, name, picker.customPhoto).then(function(r){
+      return updateItem(item.id, {locationId:r.loc.id, location:r.loc.name, locPhoto:"", updatedAt:Date.now()})
+        .then(function(){ return r; });
+    }).then(function(r){
+      item.locationId = r.loc.id; item.location = r.loc.name; item.locPhoto = "";
+      picker.customPhoto = "";
+      refreshLocOptions(prefix);
+      $(prefix+"-loc-select").value = r.loc.id;
+      syncPickerUI(prefix);
+      clearError();
+      toast(r.reused
+        ? "已關聯去位置庫「"+r.loc.name+"」，自己嗰張位置相唔再重複存"
+        : "「"+r.loc.name+"」已入位置庫，之後其他貨揀返就得，唔使再影");
+      logLine("converted legacy location item="+item.id+" -> location="+r.loc.id+" reused="+r.reused);
+    }).catch(function(err){
+      showError("轉入位置庫失敗，冇改到："+err.message);
+    }).then(function(){
+      btn.disabled = false;
+      btn.textContent = "將呢個位置相轉入位置庫共用（之後其他貨唔使再影）";
+    });
+  });
+}
+setupLocPicker("f");
+setupLocPicker("c");
+
+/* location library management */
+var locLibScope = "kitchen";
+var locFormItem = null;
+var locFormPhoto = {photo:""};
+bindPhotoPair("loc-photo","loc-photo-album","loc-photo-preview","loc-photo-ph",
+  function(){ return locFormPhoto; }, "photo");
+function openLocations(scope){
+  locLibScope = scope;
+  $("locations-title").textContent = scope === "clothes" ? "衣物位置庫" : "廚房位置庫";
+  renderLocations();
+  $("locations-overlay").classList.add("show");
+}
+function renderLocations(){
+  var list = locationsForScope(locLibScope);
+  var box = $("locations-list");
+  if(!loaded){ box.innerHTML = '<div class="empty"><b>載入緊位置庫…</b></div>'; return; }
+  if(list.length === 0){
+    box.innerHTML = '<div class="empty"><b>位置庫係空嘅</b><br>撳下面「新增位置」，影一張櫃桶相入庫，之後入貨揀返呢個位置，幾十樣貨共用一張相。</div>';
+    return;
+  }
+  box.innerHTML = list.map(function(l){
+    var n = L.linkedItems(l.id, items, clothes).length;
+    var thumb = l.photo
+      ? '<img src="'+esc(l.photo)+'" alt="'+esc(l.name)+'位置相">'
+      : '<div class="loc-ph" aria-hidden="true">'+esc(l.name.charAt(0))+'</div>';
+    return '<div class="loc-row">'+thumb
+      + '<div class="loc-row-main"><b>'+esc(l.name)+'</b>'
+      + '<span>'+n+' 樣貨共用緊呢張相</span></div>'
+      + '<div class="loc-row-btns">'
+      + '<button type="button" data-loc-act="edit" data-id="'+l.id+'">編輯</button>'
+      + '<button type="button" class="loc-del" data-loc-act="delete" data-id="'+l.id+'">刪除</button>'
+      + '</div></div>';
+  }).join("");
+}
+$("btn-loc-lib-kitchen").addEventListener("click", function(){ openLocations("kitchen"); });
+$("btn-loc-lib-clothes").addEventListener("click", function(){ openLocations("clothes"); });
+$("btn-locations-close").addEventListener("click", function(){ $("locations-overlay").classList.remove("show"); });
+$("locations-list").addEventListener("click", function(e){
+  var act = e.target.closest("[data-loc-act]");
+  if(!act) return;
+  var loc = locById(act.getAttribute("data-id"));
+  if(!loc) return;
+  if(act.getAttribute("data-loc-act") === "edit"){ openLocationForm(loc); return; }
+  var n = L.linkedItems(loc.id, items, clothes).length;
+  if(act.getAttribute("data-armed") === "1"){
+    if(!requireDb()) return;
+    act.disabled = true; act.textContent = "刪除緊…";
+    withTimeout(itemsRef.update(L.buildDeleteLocationUpdates(loc, items, clothes)), 15000, "刪除位置")
+      .then(function(){
+        clearError();
+        toast(n > 0
+          ? "已刪除位置「"+loc.name+"」，"+n+" 樣貨保留返位置名同相，唔會冇咗顯示"
+          : "已刪除位置「"+loc.name+"」");
+        logLine("deleted location "+loc.id+" linked="+n+" preserved as legacy");
+      }).catch(function(err){
+        showError("刪除位置失敗，冇刪到："+err.message);
+        renderLocations();
+      });
+  }else{
+    act.setAttribute("data-armed","1");
+    act.textContent = n > 0 ? "真係刪？"+n+" 樣貨會保留名同相。再撳" : "真係刪除？再撳一次";
+    setTimeout(function(){ renderLocations(); }, 6000);
+  }
+});
+function openLocationForm(loc){
+  locFormItem = loc || null;
+  locFormPhoto = {photo: loc ? loc.photo : ""};
+  showPreview("loc-photo-preview","loc-photo-ph",locFormPhoto.photo);
+  $("loc-form-title").textContent = loc ? "編輯位置" : "新增位置";
+  $("loc-form-sub").textContent = loc
+    ? "改名或者改相，所有關聯嘅貨一齊更新，唔使逐樣改。"
+    : "改個名、影一張櫃桶相（或者喺相簿揀），之後入貨揀返呢個位置就得，唔使再影。";
+  $("loc-name").value = loc ? loc.name : "";
+  $("btn-loc-save").textContent = loc ? "儲存修改" : "儲存位置";
+  clearError();
+  $("location-form-overlay").classList.add("show");
+  setTimeout(function(){ if(!loc) $("loc-name").focus(); }, 80);
+}
+$("btn-loc-add").addEventListener("click", function(){ openLocationForm(null); });
+$("btn-loc-cancel").addEventListener("click", function(){ $("location-form-overlay").classList.remove("show"); });
+$("location-form").addEventListener("submit", function(e){
+  e.preventDefault();
+  if(!requireDb()) return;
+  var name = $("loc-name").value.trim();
+  if(!name){ showError("位置要改個名。"); return; }
+  var clash = L.findLocationByName(locations, name, locLibScope);
+  if(clash && (!locFormItem || clash.id !== locFormItem.id)){
+    showError("位置庫已經有「"+name+"」，唔好重複開。入貨嗰陣揀返嗰個就得。");
+    return;
+  }
+  var now = Date.now();
+  var btn = $("btn-loc-save");
+  btn.disabled = true; btn.textContent = "儲存緊…";
+  var promise;
+  if(locFormItem){
+    var updates = L.buildRenameUpdates(locFormItem, name, items, clothes);
+    updates[locFormItem.id+"/name"] = name;
+    updates[locFormItem.id+"/photo"] = locFormPhoto.photo || "";
+    updates[locFormItem.id+"/updatedAt"] = now;
+    var linkedCount = L.linkedItems(locFormItem.id, items, clothes).length;
+    logLine("edit location "+locFormItem.id+" name="+name+" linked="+linkedCount);
+    promise = withTimeout(itemsRef.update(updates), 15000, "儲存位置").then(function(){
+      toast("位置「"+name+"」已更新，"+linkedCount+" 樣關聯貨一齊更新顯示");
+    });
+  }else{
+    var id = itemsRef.push().key;
+    logLine("create location (library) id="+id+" name="+name+" scope="+locLibScope);
+    promise = writeItem(id, {type:"location", name:name, photo:locFormPhoto.photo||"",
+      scope:locLibScope, createdAt:now, updatedAt:now}).then(function(){
+      toast("位置「"+name+"」已入庫，入貨嗰陣揀返就得");
+    });
+  }
+  promise.then(function(){
+    clearError();
+    $("location-form-overlay").classList.remove("show");
+    renderLocations();
+  }).catch(function(err){
+    showError("儲存位置失敗，冇儲存到："+err.message);
+  }).then(function(){
+    btn.disabled = false;
+    btn.textContent = locFormItem ? "儲存修改" : "儲存位置";
+  });
+});
 
 /* ---------- item form ---------- */
 var formState = {mode:"new", item:null};
@@ -864,8 +1337,7 @@ var formPhotos = {photo:"", locPhoto:""};
 $("f-unit").addEventListener("change", function(){
   $("custom-unit-field").hidden = $("f-unit").value !== "__custom__";
 });
-bindPhoto("f-photo","f-photo-preview","f-photo-ph",function(){return formPhotos;},"photo");
-bindPhoto("f-locphoto","f-locphoto-preview","f-locphoto-ph",function(){return formPhotos;},"locPhoto");
+bindPhotoPair("f-photo","f-photo-album","f-photo-preview","f-photo-ph",function(){return formPhotos;},"photo");
 
 function openForm(opts){
   formState = {mode:opts.mode, item:opts.item || null};
@@ -873,9 +1345,9 @@ function openForm(opts){
   var known = $("known-note");
   known.classList.remove("show"); known.textContent = "";
   $("btn-form-delete").hidden = opts.mode !== "edit";
-  formPhotos = {photo:item ? item.photo : "", locPhoto:item ? item.locPhoto : ""};
+  formPhotos = {photo:item ? item.photo : ""};
   showPreview("f-photo-preview","f-photo-ph",formPhotos.photo);
-  showPreview("f-locphoto-preview","f-locphoto-ph",formPhotos.locPhoto);
+  setPickerFromItem("f", item);
 
   if(opts.mode === "restock" && item){
     $("form-title").textContent = "補貨入倉";
@@ -901,7 +1373,6 @@ function openForm(opts){
     $("btn-form-save").textContent = "確認入倉";
   }
   $("f-name").value = item ? item.name : "";
-  $("f-location").value = item ? item.location : "";
   $("f-expiry").value = item ? item.expiry : "";
   $("f-barcode").value = item ? item.barcode : (opts.barcode || "");
   var unit = item ? item.unit : "件";
@@ -941,25 +1412,27 @@ $("item-form").addEventListener("submit", function(e){
     showError("條碼 "+barcode+" 已經係「"+clash.name+"」，唔好重複開新卡。請取消，掃嗰個碼補貨。");
     return;
   }
-  var data = {
-    type:"kitchen",
-    name:name, barcode:barcode, unit:unit,
-    location:$("f-location").value.trim(),
-    expiry:$("f-expiry").value || "",
-    photo:formPhotos.photo || "",
-    locPhoto:formPhotos.locPhoto || "",
-    createdAt:item ? (item.createdAt || now) : now,
-    stockedAt: formState.mode === "edit" ? (item.stockedAt || now) : now,
-    updatedAt:now,
-    qty: formState.mode === "restock" && item ? L.applyIn(item, qtyInput) : qtyInput
-  };
   var btn = $("btn-form-save");
   btn.disabled = true; btn.textContent = "儲存緊…";
-  var id = item ? item.id : itemsRef.push().key;
-  logLine("save mode="+formState.mode+" id="+id+" name="+name+" qty="+data.qty);
-  writeItem(id, data).then(function(){
-    clearError(); closeForm();
-    toast("「"+name+"」已入倉，而家 "+data.qty+" "+unit);
+  resolvePicker("f").then(function(locFields){
+    var data = {
+      type:"kitchen",
+      name:name, barcode:barcode, unit:unit,
+      location:locFields.location, locationId:locFields.locationId,
+      expiry:$("f-expiry").value || "",
+      photo:formPhotos.photo || "",
+      locPhoto:locFields.locPhoto,
+      createdAt:item ? (item.createdAt || now) : now,
+      stockedAt: formState.mode === "edit" ? (item.stockedAt || now) : now,
+      updatedAt:now,
+      qty: formState.mode === "restock" && item ? L.applyIn(item, qtyInput) : qtyInput
+    };
+    var id = item ? item.id : itemsRef.push().key;
+    logLine("save mode="+formState.mode+" id="+id+" name="+name+" qty="+data.qty+" locationId="+(data.locationId||"-"));
+    return writeItem(id, data).then(function(){
+      clearError(); closeForm();
+      toast("「"+name+"」已入倉，而家 "+data.qty+" "+unit);
+    });
   }).catch(function(err){
     showError("儲存失敗，冇入到倉："+err.message+"。請檢查網絡再試。");
   }).then(function(){
@@ -997,7 +1470,7 @@ function openOut(item){
     (item.photo ? '<img class="thumb" src="'+esc(item.photo)+'" alt="">' : '<div class="thumb thumb-ph">'+esc(item.name.charAt(0))+'</div>')
     + '<div><div style="font-weight:900;font-size:1.1rem">'+esc(item.name)+'</div>'
     + '<div class="meta">現有 <b>'+esc(item.qty)+' '+esc(item.unit)+'</b>'
-    + (item.location ? '・'+esc(item.location) : '') + '</div></div>';
+    + (resolveLoc(item).name ? '・'+esc(resolveLoc(item).name) : '') + '</div></div>';
   $("out-qty").value = Math.min(1, item.qty) || 1;
   $("out-qty").max = item.qty;
   clearError();
@@ -1187,7 +1660,7 @@ function updateHeroStats(){
     $("stat-buy-label").textContent = "有位置相";
     $("stat-kinds").textContent = unknown ? "–" : clothes.length;
     $("stat-instock").textContent = unknown ? "–" : clothes.reduce(function(s,c){ return s + c.qty; }, 0);
-    $("stat-buy").textContent = unknown ? "–" : clothes.filter(function(c){ return c.locPhoto; }).length;
+    $("stat-buy").textContent = unknown ? "–" : clothes.filter(function(c){ return resolveLoc(c).photo; }).length;
   }else{
     $("hero-title").textContent = "廚房倉存";
     $("hero-sub").textContent = "掃碼入倉出倉，一眼睇晒有咩、擺邊、幾時到期。";
@@ -1199,7 +1672,11 @@ function updateHeroStats(){
     $("stat-buy").textContent = unknown ? "–" : L.buyList(items).length;
   }
 }
-function renderBoth(){ render(); renderClothes(); updateHeroStats(); }
+function renderBoth(){
+  render(); renderClothes(); updateHeroStats();
+  refreshLocOptions("f"); refreshLocOptions("c");
+  if($("locations-overlay").classList.contains("show")) renderLocations();
+}
 function setMode(m){
   mode = m;
   document.body.classList.toggle("clothes-mode", m === "clothes");
@@ -1240,8 +1717,9 @@ function clothCardHtml(c){
   var thumb = c.photo
     ? '<img class="thumb" src="'+esc(c.photo)+'" alt="'+esc(c.name)+'相片" data-cview="'+c.id+'" data-kind="photo">'
     : '<div class="thumb thumb-ph" aria-hidden="true">'+esc(c.name.charAt(0))+'</div>';
-  var locPhoto = c.locPhoto
-    ? '<img class="loc-photo" src="'+esc(c.locPhoto)+'" alt="'+esc(c.name)+'擺放位置相" data-cview="'+c.id+'" data-kind="locPhoto">'
+  var rl = resolveLoc(c);
+  var locPhoto = rl.photo
+    ? '<img class="loc-photo" src="'+esc(rl.photo)+'" alt="'+esc(rl.name||c.name)+'擺放位置相" data-cview="'+c.id+'" data-kind="locPhoto">'
     : "";
   return '<article class="card'+(zero?" zero":"")+'" data-id="'+c.id+'">'
     + '<div class="card-top">'+thumb
@@ -1250,7 +1728,7 @@ function clothCardHtml(c){
     +       '<span class="pill '+(SEASON_CLASS[c.season]||"s-all")+'">'+esc(c.season)+'</span>'
     +       (zero ? ' <span class="pill buy">數量 0</span>' : '')+'</div>'
     +     '<div class="meta">'
-    +       (c.location ? '位置：<b>'+esc(c.location)+'</b><br>' : '位置：未填<br>')
+    +       (rl.name ? '位置：<b>'+esc(rl.name)+'</b>'+(rl.linked?'（位置庫共用）':'')+'<br>' : '位置：未填<br>')
     +       (c.note ? '備註：'+esc(c.note)+'<br>' : '')
     +       '入倉：'+fmtDate(c.createdAt)
     +     '</div>'
@@ -1265,7 +1743,7 @@ function clothCardHtml(c){
     + '</div></article>';
 }
 function renderClothes(){
-  var list = L.sortClothes(L.filterClothes(clothes, memberFilter, seasonFilter, $("clothes-search").value));
+  var list = L.sortClothes(L.filterClothes(clothes, memberFilter, seasonFilter, $("clothes-search").value, locations));
   $("clothes-list-note").textContent =
     (memberFilter === "全部" ? "全部成員" : memberFilter+"嘅衫") + "・" +
     (seasonFilter === "全部" ? "全部季節" : seasonFilter) + "・" + list.length + " 樣";
@@ -1326,13 +1804,12 @@ var clothPhotos = {photo:"", locPhoto:""};
   $("c-member").innerHTML = L.MEMBERS.map(function(m){ return '<option value="'+m+'">'+m+'</option>'; }).join("");
   $("c-season").innerHTML = L.SEASONS.map(function(s2){ return '<option value="'+s2+'">'+s2+'</option>'; }).join("");
 })();
-bindPhoto("c-photo","c-photo-preview","c-photo-ph",function(){return clothPhotos;},"photo");
-bindPhoto("c-locphoto","c-locphoto-preview","c-locphoto-ph",function(){return clothPhotos;},"locPhoto");
+bindPhotoPair("c-photo","c-photo-album","c-photo-preview","c-photo-ph",function(){return clothPhotos;},"photo");
 function openClothForm(item){
   clothFormItem = item || null;
-  clothPhotos = {photo:item ? item.photo : "", locPhoto:item ? item.locPhoto : ""};
+  clothPhotos = {photo:item ? item.photo : ""};
   showPreview("c-photo-preview","c-photo-ph",clothPhotos.photo);
-  showPreview("c-locphoto-preview","c-locphoto-ph",clothPhotos.locPhoto);
+  setPickerFromItem("c", item);
   $("c-form-title").textContent = item ? "編輯衣物" : "新增衣物";
   $("c-form-sub").textContent = item
     ? "改名、邊個、季節、數量、位置或者相。"
@@ -1345,7 +1822,6 @@ function openClothForm(item){
   $("c-member").value = item ? item.member : (memberFilter !== "全部" ? memberFilter : "爸爸");
   $("c-season").value = item ? item.season : (seasonFilter !== "全部" ? seasonFilter : "四季");
   $("c-qty").value = item ? item.qty : 1;
-  $("c-location").value = item ? item.location : "";
   $("c-note").value = item ? item.note : "";
   clearError();
   $("clothes-form-overlay").classList.add("show");
@@ -1363,21 +1839,24 @@ $("clothes-form").addEventListener("submit", function(e){
   if(!isFinite(qty) || qty < 0){ showError("數量要係 0 或者以上嘅數字。"); return; }
   if(!clothFormItem && qty <= 0){ showError("入倉數量要大過 0。"); return; }
   var now = Date.now();
-  var data = {
-    type:"clothes", name:name,
-    member:$("c-member").value, season:$("c-season").value,
-    qty:qty, location:$("c-location").value.trim(), note:$("c-note").value.trim(),
-    photo:clothPhotos.photo || "", locPhoto:clothPhotos.locPhoto || "",
-    createdAt: clothFormItem ? (clothFormItem.createdAt || now) : now,
-    updatedAt: now
-  };
   var btn = $("btn-c-save");
   btn.disabled = true; btn.textContent = "儲存緊…";
-  var id = clothFormItem ? clothFormItem.id : itemsRef.push().key;
-  logLine("save cloth id="+id+" name="+name+" member="+data.member+" season="+data.season+" qty="+qty);
-  writeItem(id, data).then(function(){
-    clearError(); closeClothForm();
-    toast("「"+name+"」已入衣物倉存（"+data.member+"・"+data.season+"）");
+  resolvePicker("c").then(function(locFields){
+    var data = {
+      type:"clothes", name:name,
+      member:$("c-member").value, season:$("c-season").value,
+      qty:qty, location:locFields.location, locationId:locFields.locationId,
+      note:$("c-note").value.trim(),
+      photo:clothPhotos.photo || "", locPhoto:locFields.locPhoto,
+      createdAt: clothFormItem ? (clothFormItem.createdAt || now) : now,
+      updatedAt: now
+    };
+    var id = clothFormItem ? clothFormItem.id : itemsRef.push().key;
+    logLine("save cloth id="+id+" name="+name+" member="+data.member+" season="+data.season+" qty="+qty+" locationId="+(data.locationId||"-"));
+    return writeItem(id, data).then(function(){
+      clearError(); closeClothForm();
+      toast("「"+name+"」已入衣物倉存（"+data.member+"・"+data.season+"）");
+    });
   }).catch(function(err){
     showError("儲存失敗，冇入到倉："+err.message+"。請檢查網絡再試。");
   }).then(function(){
@@ -1412,7 +1891,7 @@ $("btn-c-delete").addEventListener("click", function(){
   });
 });
 
-logLine("廚房・衣物倉存 v2026.12.21.2 start, BarcodeDetector="+("BarcodeDetector" in window)+", ZXing="+!!window.ZXing+", firebase="+!!window.firebase);
+logLine("廚房・衣物倉存 v2026.12.22.1 start, BarcodeDetector="+("BarcodeDetector" in window)+", ZXing="+!!window.ZXing+", firebase="+!!window.firebase);
 renderBoth();
 initFirebase();
 })();

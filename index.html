@@ -177,6 +177,25 @@ input[type=file].hidden-file{position:absolute;opacity:0;width:1px;height:1px;ov
 .out-qty .step-btn{width:58px;height:58px;font-size:1.7rem}
 .out-qty input{width:96px;text-align:center;font-size:1.8rem;font-weight:900;padding:8px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);min-height:62px}
 .all-out{width:100%;background:var(--surface2);border-radius:14px;font-weight:800;padding:13px;margin-top:10px;min-height:52px}
+/* backup */
+.backup{margin-top:22px;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.backup h2{margin:0 0 6px;font-size:1.15rem;font-weight:900}
+.backup p{margin:0;color:var(--muted);line-height:1.65;font-size:.92rem}
+.backup .backup-counts{margin-top:10px;background:var(--chip);border-radius:12px;padding:10px 14px;font-weight:700;line-height:1.6;font-size:.92rem}
+.backup-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.backup-btns button,.backup-btns label{border-radius:14px;padding:14px 8px;font-weight:900;font-size:1.02rem;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;cursor:pointer}
+.backup-btns small{font-weight:500;font-size:.78rem;opacity:.9}
+.btn-export{background:var(--teal);color:#fff}
+.btn-restore{background:var(--surface2);color:var(--ink);border:1.5px solid var(--line)}
+.btn-export:disabled{opacity:.5;cursor:wait}
+.restore-warn{background:#fdf0d5;color:#7a5410;border:1.5px solid #ecd29a;border-radius:14px;padding:12px 14px;font-weight:700;line-height:1.7;margin:12px 0}
+@media (prefers-color-scheme:dark){.restore-warn{background:#3a2f16;color:#f0d79a;border-color:#6b5726}}
+.restore-warn.danger{background:#fde8e4;color:#8c2418;border-color:#f0b8ae}
+@media (prefers-color-scheme:dark){.restore-warn.danger{background:#3d1d18;color:#ffb4a6;border-color:#7a3a30}}
+.restore-facts{background:var(--surface2);border-radius:14px;padding:12px 14px;line-height:1.9;font-weight:600}
+.restore-facts b{font-weight:900}
+.btn-restore-confirm{width:100%;background:var(--red);color:#fff;border-radius:14px;font-weight:900;padding:15px;font-size:1.05rem;min-height:58px;margin-top:12px}
+.btn-restore-confirm:disabled{opacity:.5;cursor:wait}
 /* viewer + debug */
 .viewer-img{width:100%;border-radius:16px;display:block}
 details.debug{margin:22px 0 6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
@@ -241,12 +260,23 @@ details.debug summary{font-weight:800;cursor:pointer;min-height:36px;display:fle
     <div class="cards" id="clothes-cards"></div>
   </div>
 
+  <section class="backup" aria-label="備份匯出同還原">
+    <h2>備份</h2>
+    <p>匯出一個檔案包晒廚房、衣物同位置庫全部資料連相，存喺自己手機。萬一誤刪或者改版出事，揀返個檔案還原就返晒嚟。備份檔案有晒相，唔好傳俾陌生人。</p>
+    <div class="backup-counts" id="backup-counts">載入緊倉存…</div>
+    <div class="backup-btns">
+      <button type="button" class="btn-export" id="btn-backup-export" disabled>匯出備份<small>下載 JSON 檔案存手機</small></button>
+      <label class="btn-restore" for="backup-file">匯入還原<small>揀返之前匯出嘅備份檔案</small></label>
+      <input class="hidden-file" id="backup-file" type="file" accept=".json,application/json">
+    </div>
+  </section>
+
   <details class="debug">
     <summary>DEBUG（測試用，撳開睇）</summary>
     <pre id="debug-log"></pre>
   </details>
 </div>
-<div class="version">v2026.12.22.1</div>
+<div class="version">v2026.12.22.2</div>
 <div class="toast" id="toast"></div>
 
 <!-- scanner -->
@@ -511,6 +541,20 @@ details.debug summary{font-weight:800;cursor:pointer;min-height:36px;display:fle
   </div>
 </div>
 
+<!-- backup restore confirm -->
+<div class="overlay" id="restore-overlay" role="dialog" aria-modal="true" aria-label="還原備份確認">
+  <div class="sheet">
+    <h2>還原備份？</h2>
+    <p class="sub">睇清楚檔案內容先確認，唔啱就取消，現有資料唔會郁。</p>
+    <div class="restore-facts" id="restore-facts"></div>
+    <div class="restore-warn" id="restore-warn"></div>
+    <button type="button" class="btn-restore-confirm" id="btn-restore-confirm">我明白會覆蓋，繼續還原</button>
+    <div class="sheet-actions" style="grid-template-columns:1fr">
+      <button type="button" class="btn-cancel" id="btn-restore-cancel">取消，唔還原住</button>
+    </div>
+  </div>
+</div>
+
 <!-- image viewer -->
 <div class="overlay" id="viewer-overlay" role="dialog" aria-modal="true" aria-label="睇相">
   <div class="sheet">
@@ -738,7 +782,83 @@ var KitchenLogic = (function(){
       return (b.updatedAt - a.updatedAt) || a.name.localeCompare(b.name, "zh-HK");
     });
   }
-  return {UNITS:UNITS, normalizeItem:normalizeItem, normalizeAll:normalizeAll, findByBarcode:findByBarcode,
+  /* ---------- backup export / restore ----------
+     Export wraps the raw kitchen/items node exactly as stored (kitchen +
+     clothes + locations, photos included) so a restore reproduces the
+     data byte-for-byte, legacy records included. Restore validates the
+     whole file before anything is written: a bad file changes nothing. */
+  var BACKUP_APP = "kitchen-clothes-storage";
+  function countRecords(data){
+    var parts = partition(data);
+    return {kitchen:parts.kitchen.length, clothes:parts.clothes.length,
+      locations:parts.locations.length,
+      total:parts.kitchen.length + parts.clothes.length + parts.locations.length};
+  }
+  function buildBackup(rawData, exportedAtTs){
+    var data = (rawData && typeof rawData === "object" && !Array.isArray(rawData)) ? rawData : {};
+    var ts = num(exportedAtTs, 0) || Date.now();
+    return {
+      app: BACKUP_APP, kind: "backup", version: 1,
+      exportedAt: new Date(ts).toISOString(), exportedAtTs: ts,
+      counts: countRecords(data),
+      data: data
+    };
+  }
+  function backupError(msg){ return {ok:false, error:msg}; }
+  function validateBackup(obj){
+    if(!obj || typeof obj !== "object" || Array.isArray(obj))
+      return backupError("檔案內容唔係備份格式，冇郁現有資料。請揀返用「匯出備份」下載嘅 JSON 檔案。");
+    if(obj.app !== BACKUP_APP || obj.kind !== "backup")
+      return backupError("呢個唔係廚房・衣物倉存嘅備份檔案，冇郁現有資料。請揀返用「匯出備份」下載嘅檔案。");
+    if(obj.version !== 1)
+      return backupError("備份檔案版本唔支援（version="+str(obj.version)+"），冇郁現有資料。");
+    var data = obj.data;
+    if(!data || typeof data !== "object" || Array.isArray(data))
+      return backupError("備份檔案入面冇資料部分，冇郁現有資料。");
+    var ts = num(obj.exportedAtTs, 0);
+    if(!ts && obj.exportedAt) ts = Date.parse(str(obj.exportedAt)) || 0;
+    var keys = Object.keys(data);
+    for(var i=0;i<keys.length;i++){
+      var key = keys[i], rec = data[key];
+      if(!/^[A-Za-z0-9_-]+$/.test(key))
+        return backupError("備份檔案有唔合法嘅記錄編號（"+key+"），冇郁現有資料。");
+      if(!rec || typeof rec !== "object" || Array.isArray(rec))
+        return backupError("備份檔案有一條記錄唔係正常格式，冇郁現有資料。");
+      var type = rec.type === undefined ? "kitchen" : rec.type;
+      if(type !== "kitchen" && type !== "clothes" && type !== "location")
+        return backupError("備份檔案有唔識嘅記錄類型（"+str(rec.type)+"），冇郁現有資料。");
+      var fields = Object.keys(rec);
+      for(var j=0;j<fields.length;j++){
+        var f = fields[j], v = rec[f];
+        if(v !== null && typeof v !== "string" && typeof v !== "number" && typeof v !== "boolean")
+          return backupError("備份檔案「"+str(rec.name || key)+"」有唔正常嘅欄位（"+f+"），冇郁現有資料。");
+        if(typeof v === "number" && !isFinite(v))
+          return backupError("備份檔案「"+str(rec.name || key)+"」有唔正常嘅數字，冇郁現有資料。");
+      }
+      if(typeof rec.name !== "string" || !rec.name.trim())
+        return backupError("備份檔案有一條記錄冇名稱，冇郁現有資料。");
+      if(rec.qty !== undefined && (typeof rec.qty !== "number" || rec.qty < 0))
+        return backupError("備份檔案「"+rec.name+"」數量唔正常，冇郁現有資料。");
+      var photoFields = ["photo","locPhoto"];
+      for(var p=0;p<photoFields.length;p++){
+        var pv = rec[photoFields[p]];
+        if(pv !== undefined && pv !== "" && (typeof pv !== "string" || pv.indexOf("data:image/") !== 0))
+          return backupError("備份檔案「"+rec.name+"」張相唔係正常圖片格式，冇郁現有資料。");
+      }
+      if(rec.locationId !== undefined && typeof rec.locationId !== "string")
+        return backupError("備份檔案「"+rec.name+"」位置關聯唔正常，冇郁現有資料。");
+    }
+    return {ok:true, data:data, exportedAtTs:ts, counts:countRecords(data)};
+  }
+  function parseBackup(text){
+    var obj;
+    try{ obj = JSON.parse(str(text)); }
+    catch(e){ return backupError("檔案唔係正常 JSON（可能揀錯檔案或者檔案損壞），冇郁現有資料。請揀返用「匯出備份」下載嘅檔案。"); }
+    return validateBackup(obj);
+  }
+  return {UNITS:UNITS, buildBackup:buildBackup, validateBackup:validateBackup,
+    parseBackup:parseBackup, countRecords:countRecords,
+    normalizeItem:normalizeItem, normalizeAll:normalizeAll, findByBarcode:findByBarcode,
     daysUntil:daysUntil, expiryState:expiryState, sortStock:sortStock, sortByExpiry:sortByExpiry,
     sortByQty:sortByQty, buyList:buyList, applyIn:applyIn, applyOut:applyOut, calcResize:calcResize, matches:matches, normalizeLocation:normalizeLocation, findLocation:findLocation,
     findLocationByName:findLocationByName, resolveLocation:resolveLocation,
@@ -788,6 +908,7 @@ var db = null, itemsRef = null, connected = false;
 var items = [];
 var clothes = [];
 var locations = [];
+var rawData = null; /* exact kitchen/items node as stored, for backup export */
 var mode = "kitchen";
 var memberFilter = "全部", seasonFilter = "全部";
 var loaded = false;
@@ -821,7 +942,8 @@ function initFirebase(){
       logLine("connected="+connected);
     });
     itemsRef.on("value", function(snap){
-      var parts = L.partition(snap.val());
+      rawData = snap.val();
+      var parts = L.partition(rawData);
       items = parts.kitchen; clothes = parts.clothes; locations = parts.locations;
       loaded = true; loadFailed = false;
       logLine("loaded: kitchen="+items.length+" clothes="+clothes.length+" locations="+locations.length);
@@ -1673,7 +1795,7 @@ function updateHeroStats(){
   }
 }
 function renderBoth(){
-  render(); renderClothes(); updateHeroStats();
+  render(); renderClothes(); updateHeroStats(); updateBackupSummary();
   refreshLocOptions("f"); refreshLocOptions("c");
   if($("locations-overlay").classList.contains("show")) renderLocations();
 }
@@ -1884,6 +2006,141 @@ $("btn-c-delete").addEventListener("click", function(){
   }).catch(function(err){ showError("刪除失敗："+err.message); });
 });
 
+/* ---------- backup export / restore ---------- */
+function updateBackupSummary(){
+  var el = $("backup-counts");
+  if(!el) return;
+  $("btn-backup-export").disabled = !loaded || loadFailed;
+  if(!loaded){ el.textContent = "載入緊倉存，載入完先可以匯出備份。"; return; }
+  if(loadFailed){ el.textContent = "暫時連唔到雲端，唔好匯出（會匯出唔齊）。請檢查網絡，重新整理頁面再試。"; return; }
+  el.textContent = "而家倉存有：廚房 "+items.length+" 樣、衣物 "+clothes.length+" 樣、位置庫 "+locations.length+" 個位置。匯出會包晒連相。";
+}
+function backupFilename(ts){
+  var d = new Date(ts);
+  function p(n){ return String(n).padStart(2,"0"); }
+  return "廚房衣物倉存備份-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+".json";
+}
+$("btn-backup-export").addEventListener("click", function(){
+  if(!loaded || loadFailed){
+    showError("倉存未載入好，唔可以匯出備份（會唔齊）。請等載入完，或者檢查網絡重新整理再試。");
+    return;
+  }
+  var backup = L.buildBackup(rawData, Date.now());
+  var text = JSON.stringify(backup);
+  var blob = new Blob([text], {type:"application/json"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = backupFilename(backup.exportedAtTs);
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  clearError();
+  logLine("backup export: kitchen="+backup.counts.kitchen+" clothes="+backup.counts.clothes+
+    " locations="+backup.counts.locations+" bytes="+text.length+" file="+a.download);
+  toast("備份已匯出：廚房 "+backup.counts.kitchen+" 樣、衣物 "+backup.counts.clothes+
+    " 樣、位置 "+backup.counts.locations+" 個，記得存好個檔案");
+});
+
+var pendingRestore = null; /* {data, counts, exportedAtTs, filename, armed} */
+$("backup-file").addEventListener("change", function(e){
+  var file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if(!file) return;
+  if(file.size > 100 * 1024 * 1024){
+    showError("備份檔案太大（超過 100MB），唔似係呢度匯出嘅，冇郁現有資料。");
+    logLine("backup restore rejected: file too big "+file.size);
+    return;
+  }
+  var reader = new FileReader();
+  reader.onload = function(){
+    var result = L.parseBackup(String(reader.result || ""));
+    if(!result.ok){
+      pendingRestore = null;
+      showError("還原唔到："+result.error);
+      toast("備份檔案唔啱，冇郁現有資料");
+      logLine("backup restore rejected: "+result.error);
+      return;
+    }
+    pendingRestore = {data:result.data, counts:result.counts,
+      exportedAtTs:result.exportedAtTs, filename:file.name, armed:false};
+    clearError();
+    openRestoreConfirm();
+  };
+  reader.onerror = function(){
+    showError("讀唔到呢個檔案，冇郁現有資料。請再揀一次備份檔案。");
+  };
+  reader.readAsText(file);
+});
+function fmtDateTime(ts){
+  if(!ts) return "檔案冇寫日期";
+  var d = new Date(ts);
+  function p(n){ return String(n).padStart(2,"0"); }
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
+}
+function openRestoreConfirm(){
+  var r = pendingRestore;
+  if(!r) return;
+  $("restore-facts").innerHTML =
+    "檔案：<b>"+esc(r.filename)+"</b><br>"
+    + "備份日期：<b>"+esc(fmtDateTime(r.exportedAtTs))+"</b><br>"
+    + "檔案入面有：廚房 <b>"+r.counts.kitchen+"</b> 樣、衣物 <b>"+r.counts.clothes+"</b> 樣、位置庫 <b>"+r.counts.locations+"</b> 個位置（連相）<br>"
+    + (loaded && !loadFailed
+        ? "而家倉存有：廚房 <b>"+items.length+"</b> 樣、衣物 <b>"+clothes.length+"</b> 樣、位置庫 <b>"+locations.length+"</b> 個位置"
+        : "而家倉存未能讀取，數量未知");
+  var warn = $("restore-warn");
+  if(r.counts.total === 0){
+    warn.className = "restore-warn danger";
+    warn.textContent = "注意：呢個備份係空嘅（0 樣嘢）。還原會清走全部現有資料，屋企人所有手機即刻同步變空，冇得復原。唔肯定就取消。";
+  }else{
+    warn.className = "restore-warn";
+    warn.textContent = "還原會用檔案內容覆蓋全部現有資料，屋企人所有手機即刻同步變成備份嗰陣嘅樣，之後入嘅貨會冇晒，冇得復原。唔肯定就先取消，匯出一次而家嘅備份先。";
+  }
+  var btn = $("btn-restore-confirm");
+  btn.disabled = false;
+  btn.textContent = "我明白會覆蓋，繼續還原";
+  logLine("backup restore pending: file="+r.filename+" kitchen="+r.counts.kitchen+
+    " clothes="+r.counts.clothes+" locations="+r.counts.locations+" exportedAt="+fmtDateTime(r.exportedAtTs));
+  $("restore-overlay").classList.add("show");
+}
+$("btn-restore-cancel").addEventListener("click", function(){
+  pendingRestore = null;
+  $("restore-overlay").classList.remove("show");
+  toast("已取消還原，現有資料冇郁過");
+});
+$("btn-restore-confirm").addEventListener("click", function(){
+  var r = pendingRestore;
+  if(!r) return;
+  if(!requireDb()) return;
+  var btn = $("btn-restore-confirm");
+  if(!r.armed){
+    r.armed = true;
+    btn.textContent = "真係覆蓋全部資料，還原做 "+fmtDateTime(r.exportedAtTs)+" 嗰份？再撳一次";
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = "還原緊，唔好閂頁面…";
+  logLine("backup restore writing: total="+r.counts.total);
+  withTimeout(itemsRef.set(r.data), 60000, "還原").then(function(){
+    clearError();
+    pendingRestore = null;
+    $("restore-overlay").classList.remove("show");
+    logLine("backup restore done");
+    toast("還原完成：廚房 "+r.counts.kitchen+" 樣、衣物 "+r.counts.clothes+
+      " 樣、位置 "+r.counts.locations+" 個，全部手機已同步");
+  }).catch(function(err){
+    showError("還原失敗："+err.message+"。請檢查網絡，睇下清單有冇變，唔肯定就唔好再撳，影低畫面問返。");
+    logLine("backup restore failed: "+err.message);
+  }).then(function(){
+    btn.disabled = false;
+    if(pendingRestore){
+      pendingRestore.armed = false;
+      btn.textContent = "我明白會覆蓋，繼續還原";
+    }
+  });
+});
+
 /* close overlays on backdrop tap (not scanner form mid-edit) */
 ["viewer-overlay"].forEach(function(id){
   $(id).addEventListener("click", function(e){
@@ -1891,7 +2148,7 @@ $("btn-c-delete").addEventListener("click", function(){
   });
 });
 
-logLine("廚房・衣物倉存 v2026.12.22.1 start, BarcodeDetector="+("BarcodeDetector" in window)+", ZXing="+!!window.ZXing+", firebase="+!!window.firebase);
+logLine("廚房・衣物倉存 v2026.12.22.2 start, BarcodeDetector="+("BarcodeDetector" in window)+", ZXing="+!!window.ZXing+", firebase="+!!window.firebase);
 renderBoth();
 initFirebase();
 })();

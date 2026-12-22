@@ -119,7 +119,7 @@ body.clothes-mode .hero{background:linear-gradient(135deg,#4a2d5c,#7a4a8c 60%,#9
 .banner{display:none;background:#fde8e4;color:#8c2418;border:1.5px solid #f0b8ae;border-radius:14px;padding:12px 14px;margin:12px 0;font-weight:600;line-height:1.6;overflow-wrap:anywhere}
 .banner.show{display:block}
 .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 22px);
-  background:var(--ink);color:var(--bg);padding:13px 20px;border-radius:999px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
+  background:var(--ink);color:var(--bg);padding:13px 20px;border-radius:999px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 /* modal */
 .overlay{display:none;position:fixed;inset:0;background:rgba(12,18,15,.62);z-index:50;overflow-y:auto;padding:14px 10px calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 18px)}
@@ -196,6 +196,37 @@ input[type=file].hidden-file{position:absolute;opacity:0;width:1px;height:1px;ov
 .restore-facts b{font-weight:900}
 .btn-restore-confirm{width:100%;background:var(--red);color:#fff;border-radius:14px;font-weight:900;padding:15px;font-size:1.05rem;min-height:58px;margin-top:12px}
 .btn-restore-confirm:disabled{opacity:.5;cursor:wait}
+/* cropper */
+#crop-overlay{z-index:70}
+.crop-sheet{max-width:620px;padding:16px 14px}
+.crop-stage{position:relative;height:min(50dvh,480px);min-height:280px;background:#101613;border-radius:16px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.crop-stage img{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;max-width:none}
+.crop-box{position:absolute;border:2.5px solid #fff;border-radius:4px;box-shadow:0 0 0 9999px rgba(8,12,10,.58);cursor:move;
+  background-image:linear-gradient(to right,transparent calc(33.33% - .5px),rgba(255,255,255,.45) calc(33.33% - .5px),rgba(255,255,255,.45) calc(33.33% + .5px),transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.45) calc(66.66% - .5px),rgba(255,255,255,.45) calc(66.66% + .5px),transparent calc(66.66% + .5px)),
+  linear-gradient(to bottom,transparent calc(33.33% - .5px),rgba(255,255,255,.45) calc(33.33% - .5px),rgba(255,255,255,.45) calc(33.33% + .5px),transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.45) calc(66.66% - .5px),rgba(255,255,255,.45) calc(66.66% + .5px),transparent calc(66.66% + .5px))}
+.crop-handle{position:absolute;width:44px;height:44px;z-index:2}
+.crop-handle::after{content:"";position:absolute;width:22px;height:22px;border:4px solid #fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.crop-handle[data-corner="nw"]{left:-22px;top:-22px;cursor:nwse-resize}
+.crop-handle[data-corner="nw"]::after{right:6px;bottom:6px;border-right:0;border-bottom:0;border-top-left-radius:6px}
+.crop-handle[data-corner="ne"]{right:-22px;top:-22px;cursor:nesw-resize}
+.crop-handle[data-corner="ne"]::after{left:6px;bottom:6px;border-left:0;border-bottom:0;border-top-right-radius:6px}
+.crop-handle[data-corner="sw"]{left:-22px;bottom:-22px;cursor:nesw-resize}
+.crop-handle[data-corner="sw"]::after{right:6px;top:6px;border-right:0;border-top:0;border-bottom-left-radius:6px}
+.crop-handle[data-corner="se"]{right:-22px;bottom:-22px;cursor:nwse-resize}
+.crop-handle[data-corner="se"]::after{left:6px;top:6px;border-left:0;border-top:0;border-bottom-right-radius:6px}
+.crop-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.crop-tools .chip-label{font-size:.92rem}
+.crop-aspect{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 18px;font-weight:800;min-height:46px;color:var(--muted)}
+.crop-aspect[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.crop-reset{margin-left:auto;font-weight:800;color:var(--teal-d);padding:9px 10px;min-height:46px}
+@media (prefers-color-scheme:dark){.crop-reset{color:var(--teal)}}
+.crop-zoom{display:flex;gap:12px;align-items:center;margin-top:4px;font-weight:800}
+.crop-zoom input[type=range]{flex:1;min-height:44px;accent-color:var(--teal)}
+.crop-info{color:var(--muted);font-size:.85rem;font-weight:600;min-width:86px;text-align:right}
+.crop-actions{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:10px;margin-top:10px}
+.crop-actions button{border-radius:14px;font-weight:900;padding:14px 6px;min-height:58px;font-size:1rem}
+.btn-crop-original{background:var(--surface2);color:var(--ink);border:1.5px solid var(--line)}
+.btn-crop-confirm{background:var(--teal);color:#fff;font-size:1.08rem}
 /* viewer + debug */
 .viewer-img{width:100%;border-radius:16px;display:block}
 details.debug{margin:22px 0 6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
@@ -276,7 +307,7 @@ details.debug summary{font-weight:800;cursor:pointer;min-height:36px;display:fle
     <pre id="debug-log"></pre>
   </details>
 </div>
-<div class="version">v2026.12.22.2</div>
+<div class="version">v2026.12.22.3</div>
 <div class="toast" id="toast"></div>
 
 <!-- scanner -->
@@ -451,7 +482,7 @@ details.debug summary{font-weight:800;cursor:pointer;min-height:36px;display:fle
         </div>
       </div>
       <div class="field">
-        <label>衣物相 <span class="hint">（可以喺相簿揀返著喺身嘅相，唔使即影）</span></label>
+        <label>衣物相 <span class="hint">（相簿揀行街相都得，之後剪裁只留件衫）</span></label>
         <div class="photo-box">
           <img class="photo-preview" id="c-photo-preview" alt="衣物相預覽" hidden>
           <div class="photo-preview photo-ph" id="c-photo-ph">未有相</div>
@@ -551,6 +582,39 @@ details.debug summary{font-weight:800;cursor:pointer;min-height:36px;display:fle
     <button type="button" class="btn-restore-confirm" id="btn-restore-confirm">我明白會覆蓋，繼續還原</button>
     <div class="sheet-actions" style="grid-template-columns:1fr">
       <button type="button" class="btn-cancel" id="btn-restore-cancel">取消，唔還原住</button>
+    </div>
+  </div>
+</div>
+
+<!-- cropper -->
+<div class="overlay" id="crop-overlay" role="dialog" aria-modal="true" aria-label="剪裁相片">
+  <div class="sheet crop-sheet">
+    <h2>剪裁相片</h2>
+    <p class="sub">拖動白框框住想要嘅部分（例如行街相只框件衫），拉四角改大細；雙指或者推桿縮放，拖框外可以移相。唔使剪就撳「用原圖」。</p>
+    <div class="crop-stage" id="crop-stage" role="img" aria-label="剪裁範圍，拖動白框選擇要保留嘅部分">
+      <img id="crop-img" alt="">
+      <div class="crop-box" id="crop-box">
+        <div class="crop-handle" data-corner="nw"></div>
+        <div class="crop-handle" data-corner="ne"></div>
+        <div class="crop-handle" data-corner="sw"></div>
+        <div class="crop-handle" data-corner="se"></div>
+      </div>
+    </div>
+    <div class="crop-tools">
+      <span class="chip-label">剪裁框：</span>
+      <button type="button" class="crop-aspect" id="crop-aspect-free" aria-pressed="true">自由比例</button>
+      <button type="button" class="crop-aspect" id="crop-aspect-square" aria-pressed="false">正方形</button>
+      <button type="button" class="crop-reset" id="crop-reset">重設</button>
+    </div>
+    <div class="crop-zoom">
+      <label for="crop-zoom-range">縮放</label>
+      <input type="range" id="crop-zoom-range" min="100" max="500" step="1" value="100" aria-label="縮放相片">
+      <span class="crop-info" id="crop-info"></span>
+    </div>
+    <div class="crop-actions">
+      <button type="button" class="btn-cancel" id="btn-crop-cancel">取消</button>
+      <button type="button" class="btn-crop-original" id="btn-crop-original">用原圖</button>
+      <button type="button" class="btn-crop-confirm" id="btn-crop-confirm">確定剪裁</button>
     </div>
   </div>
 </div>
@@ -856,7 +920,148 @@ var KitchenLogic = (function(){
     catch(e){ return backupError("檔案唔係正常 JSON（可能揀錯檔案或者檔案損壞），冇郁現有資料。請揀返用「匯出備份」下載嘅檔案。"); }
     return validateBackup(obj);
   }
+  /* ---------- photo crop geometry ----------
+     State: stage size + natural image size (css px / image px), view
+     transform (scale = display px per image px, tx/ty = image top-left
+     in stage coords) and the crop box in stage coords. Invariants:
+     box stays inside the stage and inside the displayed image, so the
+     mapped crop rect is always a real region of the photo. All
+     functions are pure (return a new state) so they can be unit-tested. */
+  function clampN(v, lo, hi){ return Math.min(hi, Math.max(lo, v)); }
+  function cropFitScale(stageW, stageH, imgW, imgH){
+    if(!(stageW > 0) || !(stageH > 0) || !(imgW > 0) || !(imgH > 0)) return 1;
+    return Math.min(stageW / imgW, stageH / imgH);
+  }
+  function cloneCrop(s){
+    return {stageW:s.stageW, stageH:s.stageH, imgW:s.imgW, imgH:s.imgH,
+      fitScale:s.fitScale, scale:s.scale, tx:s.tx, ty:s.ty, square:!!s.square,
+      box:{x:s.box.x, y:s.box.y, w:s.box.w, h:s.box.h}};
+  }
+  function initialCropState(stageW, stageH, imgW, imgH){
+    var scale = cropFitScale(stageW, stageH, imgW, imgH);
+    var dw = imgW * scale, dh = imgH * scale;
+    var tx = (stageW - dw) / 2, ty = (stageH - dh) / 2;
+    var bw = dw * 0.76, bh = dh * 0.76;
+    return {stageW:stageW, stageH:stageH, imgW:imgW, imgH:imgH,
+      fitScale:scale, scale:scale, tx:tx, ty:ty, square:false,
+      box:{x:tx + (dw - bw) / 2, y:ty + (dh - bh) / 2, w:bw, h:bh}};
+  }
+  /* Visible part of the displayed image: image rect ∩ stage. The box
+     may only live in here when moved/resized by hand. */
+  function cropBounds(s){
+    var dw = s.imgW * s.scale, dh = s.imgH * s.scale;
+    return {x0:Math.max(0, s.tx), y0:Math.max(0, s.ty),
+      x1:Math.min(s.stageW, s.tx + dw), y1:Math.min(s.stageH, s.ty + dh)};
+  }
+  /* After zoom/pan: clamp scale, shrink the box if the image became
+     smaller than it, keep the box in the stage, and pull the image so
+     it still covers the box. */
+  function clampCropState(s0){
+    var s = cloneCrop(s0);
+    s.scale = clampN(s.scale, s.fitScale, s.fitScale * 5);
+    var dw = s.imgW * s.scale, dh = s.imgH * s.scale;
+    if(s.square){
+      var side = clampN(Math.min(s.box.w, s.box.h),
+        Math.min(48, dw, dh, s.stageW, s.stageH),
+        Math.min(dw, dh, s.stageW, s.stageH));
+      s.box.w = side; s.box.h = side;
+    }else{
+      s.box.w = clampN(s.box.w, Math.min(48, dw, s.stageW), Math.min(dw, s.stageW));
+      s.box.h = clampN(s.box.h, Math.min(48, dh, s.stageH), Math.min(dh, s.stageH));
+    }
+    s.box.x = clampN(s.box.x, 0, Math.max(0, s.stageW - s.box.w));
+    s.box.y = clampN(s.box.y, 0, Math.max(0, s.stageH - s.box.h));
+    s.tx = dw >= s.box.w ? clampN(s.tx, s.box.x + s.box.w - dw, s.box.x)
+                         : s.box.x + s.box.w / 2 - dw / 2;
+    s.ty = dh >= s.box.h ? clampN(s.ty, s.box.y + s.box.h - dh, s.box.y)
+                         : s.box.y + s.box.h / 2 - dh / 2;
+    return s;
+  }
+  function moveCropBox(s0, dx, dy){
+    var s = cloneCrop(s0), b = cropBounds(s);
+    s.box.x = clampN(s.box.x + dx, b.x0, Math.max(b.x0, b.x1 - s.box.w));
+    s.box.y = clampN(s.box.y + dy, b.y0, Math.max(b.y0, b.y1 - s.box.h));
+    return s;
+  }
+  function resizeCropBox(s0, corner, dx, dy){
+    var s = cloneCrop(s0), b = cropBounds(s);
+    var box = s.box;
+    if(s.square){
+      var dirx = corner.indexOf("e") !== -1 ? 1 : -1;
+      var diry = corner.indexOf("s") !== -1 ? 1 : -1;
+      var ax = dirx > 0 ? box.x : box.x + box.w;   /* anchor: opposite corner */
+      var ay = diry > 0 ? box.y : box.y + box.h;
+      var maxSide = Math.min(dirx > 0 ? b.x1 - ax : ax - b.x0,
+                             diry > 0 ? b.y1 - ay : ay - b.y0);
+      var side = clampN(Math.max(box.w + dirx * dx, box.h + diry * dy),
+        Math.min(48, maxSide), maxSide);
+      box.x = dirx > 0 ? ax : ax - side;
+      box.y = diry > 0 ? ay : ay - side;
+      box.w = side; box.h = side;
+      return s;
+    }
+    var minW = Math.min(48, b.x1 - b.x0), minH = Math.min(48, b.y1 - b.y0);
+    var x0 = box.x, y0 = box.y, x1 = box.x + box.w, y1 = box.y + box.h;
+    if(corner.indexOf("w") !== -1) x0 = clampN(x0 + dx, b.x0, x1 - minW);
+    if(corner.indexOf("e") !== -1) x1 = clampN(x1 + dx, x0 + minW, b.x1);
+    if(corner.indexOf("n") !== -1) y0 = clampN(y0 + dy, b.y0, y1 - minH);
+    if(corner.indexOf("s") !== -1) y1 = clampN(y1 + dy, y0 + minH, b.y1);
+    box.x = x0; box.y = y0; box.w = x1 - x0; box.h = y1 - y0;
+    return s;
+  }
+  function setCropSquare(s0, on){
+    var s = cloneCrop(s0);
+    s.square = !!on;
+    if(s.square){
+      var b = cropBounds(s);
+      var side = Math.min(s.box.w, s.box.h, b.x1 - b.x0, b.y1 - b.y0);
+      var cx = s.box.x + s.box.w / 2, cy = s.box.y + s.box.h / 2;
+      s.box.w = side; s.box.h = side;
+      s.box.x = clampN(cx - side / 2, b.x0, Math.max(b.x0, b.x1 - side));
+      s.box.y = clampN(cy - side / 2, b.y0, Math.max(b.y0, b.y1 - side));
+    }
+    return s;
+  }
+  /* Zoom keeping the image point under the anchor fixed on screen
+     (unless clamping to cover the box has to pull it back). */
+  function zoomCrop(s0, newScale, anchorX, anchorY){
+    var s = cloneCrop(s0);
+    var target = clampN(newScale, s.fitScale, s.fitScale * 5);
+    var k = target / s.scale;
+    s.tx = anchorX - (anchorX - s.tx) * k;
+    s.ty = anchorY - (anchorY - s.ty) * k;
+    s.scale = target;
+    return clampCropState(s);
+  }
+  function panCrop(s0, dx, dy){
+    var s = cloneCrop(s0);
+    s.tx += dx; s.ty += dy;
+    return clampCropState(s);
+  }
+  /* Stage resized (rotate/resize): rescale everything by the fit ratio
+     so the same region of the photo stays framed. */
+  function resizeCropStage(s0, stageW, stageH){
+    var s = cloneCrop(s0);
+    var newFit = cropFitScale(stageW, stageH, s.imgW, s.imgH);
+    var k = s.fitScale > 0 ? newFit / s.fitScale : 1;
+    s.stageW = stageW; s.stageH = stageH; s.fitScale = newFit;
+    s.scale *= k; s.tx *= k; s.ty *= k;
+    s.box.x *= k; s.box.y *= k; s.box.w *= k; s.box.h *= k;
+    return moveCropBox(clampCropState(s), 0, 0);
+  }
+  /* Crop box -> integer rect in natural image pixels, always inside. */
+  function cropRectFromState(s){
+    var x0 = Math.round(clampN((s.box.x - s.tx) / s.scale, 0, s.imgW - 1));
+    var y0 = Math.round(clampN((s.box.y - s.ty) / s.scale, 0, s.imgH - 1));
+    var x1 = Math.round(clampN((s.box.x + s.box.w - s.tx) / s.scale, x0 + 1, s.imgW));
+    var y1 = Math.round(clampN((s.box.y + s.box.h - s.ty) / s.scale, y0 + 1, s.imgH));
+    return {x:x0, y:y0, w:x1 - x0, h:y1 - y0};
+  }
   return {UNITS:UNITS, buildBackup:buildBackup, validateBackup:validateBackup,
+    cropFitScale:cropFitScale, initialCropState:initialCropState,
+    moveCropBox:moveCropBox, resizeCropBox:resizeCropBox,
+    setCropSquare:setCropSquare, zoomCrop:zoomCrop, panCrop:panCrop,
+    resizeCropStage:resizeCropStage, cropRectFromState:cropRectFromState,
     parseBackup:parseBackup, countRecords:countRecords,
     normalizeItem:normalizeItem, normalizeAll:normalizeAll, findByBarcode:findByBarcode,
     daysUntil:daysUntil, expiryState:expiryState, sortStock:sortStock, sortByExpiry:sortByExpiry,
@@ -1119,44 +1324,215 @@ function openViewer(item, kind, photoLabel){
 }
 $("btn-viewer-close").addEventListener("click", function(){ $("viewer-overlay").classList.remove("show"); });
 
-/* ---------- photo compression ---------- */
-function compressPhoto(file){
+/* ---------- photo crop + compression ----------
+   Every photo entry (camera or album, kitchen/clothes/location) goes
+   through bindPhoto -> openCropper: drag the box / pull corners /
+   pinch or slider to zoom, confirm to crop, or 用原圖 to skip.
+   Cancel keeps whatever photo the form already had. Only the final
+   cropped (or original) image is compressed and stored. */
+function encodePhoto(img, rect){
+  var sx = rect ? rect.x : 0, sy = rect ? rect.y : 0;
+  var sw = rect ? rect.w : img.naturalWidth;
+  var sh = rect ? rect.h : img.naturalHeight;
+  var maxSide = 600, quality = 0.72, dataUrl = "";
+  for(var attempt=0; attempt<5; attempt++){
+    var size = L.calcResize(sw, sh, maxSide);
+    var canvas = document.createElement("canvas");
+    canvas.width = size.w; canvas.height = size.h;
+    canvas.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, size.w, size.h);
+    dataUrl = canvas.toDataURL("image/jpeg", quality);
+    var kb = Math.round(dataUrl.length * 3/4 / 1024);
+    logLine("photo "+(rect ? "crop "+sx+","+sy+" "+sw+"x"+sh : "full "+sw+"x"+sh)
+      +" -> "+size.w+"x"+size.h+" q="+quality+" ~"+kb+"KB");
+    if(kb <= 110) break;
+    quality = Math.max(0.4, quality - 0.12);
+    maxSide = Math.round(maxSide * 0.8);
+  }
+  return dataUrl;
+}
+var cropper = {open:false, img:null, url:"", state:null, resolve:null,
+  pointers:{}, gesture:null};
+function renderCrop(){
+  var s = cropper.state;
+  if(!s) return;
+  var img = $("crop-img");
+  img.style.width = (s.imgW * s.scale) + "px";
+  img.style.height = (s.imgH * s.scale) + "px";
+  img.style.transform = "translate(" + s.tx + "px," + s.ty + "px)";
+  var box = $("crop-box");
+  box.style.left = s.box.x + "px"; box.style.top = s.box.y + "px";
+  box.style.width = s.box.w + "px"; box.style.height = s.box.h + "px";
+  $("crop-aspect-free").setAttribute("aria-pressed", s.square ? "false" : "true");
+  $("crop-aspect-square").setAttribute("aria-pressed", s.square ? "true" : "false");
+  var range = $("crop-zoom-range");
+  range.value = String(Math.round(s.scale / s.fitScale * 100));
+  var rect = L.cropRectFromState(s);
+  $("crop-info").textContent = rect.w + " × " + rect.h + " px";
+}
+function closeCropper(result){
+  if(!cropper.open) return;
+  cropper.open = false;
+  $("crop-overlay").classList.remove("show");
+  if(cropper.url) URL.revokeObjectURL(cropper.url);
+  cropper.url = ""; cropper.img = null; cropper.state = null;
+  cropper.pointers = {}; cropper.gesture = null;
+  var resolve = cropper.resolve; cropper.resolve = null;
+  if(resolve) resolve(result);
+}
+function openCropper(file){
   return new Promise(function(resolve, reject){
+    if(cropper.open){ reject(new Error("剪裁畫面開緊，請先完成嗰張")); return; }
     var url = URL.createObjectURL(file);
     var img = new Image();
     img.onload = function(){
-      URL.revokeObjectURL(url);
-      try{
-        var maxSide = 600, quality = 0.72, dataUrl = "";
-        for(var attempt=0; attempt<5; attempt++){
-          var size = L.calcResize(img.naturalWidth, img.naturalHeight, maxSide);
-          var canvas = document.createElement("canvas");
-          canvas.width = size.w; canvas.height = size.h;
-          canvas.getContext("2d").drawImage(img, 0, 0, size.w, size.h);
-          dataUrl = canvas.toDataURL("image/jpeg", quality);
-          var kb = Math.round(dataUrl.length * 3/4 / 1024);
-          logLine("photo compress "+img.naturalWidth+"x"+img.naturalHeight+" -> "+size.w+"x"+size.h+" q="+quality+" ~"+kb+"KB");
-          if(kb <= 110) break;
-          quality = Math.max(0.4, quality - 0.12);
-          maxSide = Math.round(maxSide * 0.8);
-        }
-        resolve(dataUrl);
-      }catch(err){ reject(err); }
+      if(!img.naturalWidth || !img.naturalHeight){
+        URL.revokeObjectURL(url);
+        reject(new Error("讀唔到呢張相，試下揀過另一張"));
+        return;
+      }
+      cropper.open = true; cropper.img = img; cropper.url = url;
+      cropper.resolve = resolve;
+      var stage = $("crop-stage");
+      $("crop-img").src = url;
+      $("crop-overlay").classList.add("show");
+      cropper.state = L.initialCropState(stage.clientWidth, stage.clientHeight,
+        img.naturalWidth, img.naturalHeight);
+      logLine("crop open "+img.naturalWidth+"x"+img.naturalHeight
+        +" stage "+stage.clientWidth+"x"+stage.clientHeight);
+      renderCrop();
     };
-    img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error("讀唔到呢張相，試下揀過另一張")); };
+    img.onerror = function(){
+      URL.revokeObjectURL(url);
+      reject(new Error("讀唔到呢張相，試下揀過另一張"));
+    };
     img.src = url;
   });
 }
+function finishCrop(useOriginal){
+  if(!cropper.open || !cropper.img) return;
+  try{
+    var rect = useOriginal ? null : L.cropRectFromState(cropper.state);
+    var dataUrl = encodePhoto(cropper.img, rect);
+    closeCropper({dataUrl:dataUrl, cropped:!useOriginal, rect:rect});
+  }catch(err){
+    closeCropper(null);
+    showError("相片處理失敗："+err.message);
+  }
+}
+$("btn-crop-confirm").addEventListener("click", function(){ finishCrop(false); });
+$("btn-crop-original").addEventListener("click", function(){ finishCrop(true); });
+$("btn-crop-cancel").addEventListener("click", function(){
+  logLine("crop cancel, keep previous photo");
+  closeCropper(null);
+});
+$("crop-aspect-free").addEventListener("click", function(){
+  if(cropper.state){ cropper.state = L.setCropSquare(cropper.state, false); renderCrop(); }
+});
+$("crop-aspect-square").addEventListener("click", function(){
+  if(cropper.state){ cropper.state = L.setCropSquare(cropper.state, true); renderCrop(); }
+});
+$("crop-reset").addEventListener("click", function(){
+  if(!cropper.state) return;
+  var s = cropper.state;
+  var fresh = L.initialCropState(s.stageW, s.stageH, s.imgW, s.imgH);
+  cropper.state = s.square ? L.setCropSquare(fresh, true) : fresh;
+  renderCrop();
+});
+$("crop-zoom-range").addEventListener("input", function(e){
+  var s = cropper.state;
+  if(!s) return;
+  var target = s.fitScale * Number(e.target.value) / 100;
+  cropper.state = L.zoomCrop(s, target, s.box.x + s.box.w/2, s.box.y + s.box.h/2);
+  renderCrop();
+});
+document.addEventListener("keydown", function(e){
+  if(cropper.open && e.key === "Escape") closeCropper(null);
+});
+window.addEventListener("resize", function(){
+  if(!cropper.open || !cropper.state) return;
+  var stage = $("crop-stage");
+  if(stage.clientWidth === cropper.state.stageW
+      && stage.clientHeight === cropper.state.stageH) return;
+  cropper.state = L.resizeCropStage(cropper.state, stage.clientWidth, stage.clientHeight);
+  renderCrop();
+});
+/* Touch/pointer gestures on the stage: 1 finger on the box moves it,
+   on a corner resizes, elsewhere pans the photo; 2 fingers pinch-zoom
+   (anchored at the pinch midpoint) and pan together. Each gesture is
+   computed from its start state, so there is no drift. */
+(function bindCropGestures(){
+  var stage = $("crop-stage");
+  function stagePoint(e){
+    var r = stage.getBoundingClientRect();
+    return {x:e.clientX - r.left, y:e.clientY - r.top};
+  }
+  function pointerList(){
+    return Object.keys(cropper.pointers).map(function(k){ return cropper.pointers[k]; });
+  }
+  stage.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+  stage.addEventListener("pointerdown", function(e){
+    if(!cropper.open || !cropper.state) return;
+    e.preventDefault();
+    try{ stage.setPointerCapture(e.pointerId); }catch(err){}
+    cropper.pointers[e.pointerId] = stagePoint(e);
+    var pts = pointerList();
+    if(pts.length === 2){
+      cropper.gesture = {kind:"pinch", startState:cropper.state,
+        startDist:Math.max(1, Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y)),
+        startMid:{x:(pts[0].x+pts[1].x)/2, y:(pts[0].y+pts[1].y)/2}};
+    }else if(pts.length === 1){
+      var handle = e.target.closest ? e.target.closest("[data-corner]") : null;
+      var inBox = e.target.closest ? e.target.closest("#crop-box") : null;
+      cropper.gesture = {kind:handle ? "resize" : (inBox ? "move" : "pan"),
+        corner:handle ? handle.getAttribute("data-corner") : "",
+        startState:cropper.state, start:pts[0]};
+    }
+  });
+  stage.addEventListener("pointermove", function(e){
+    if(!cropper.open || !cropper.gesture || !(e.pointerId in cropper.pointers)) return;
+    e.preventDefault();
+    cropper.pointers[e.pointerId] = stagePoint(e);
+    var g = cropper.gesture, pts = pointerList();
+    if(g.kind === "pinch" && pts.length >= 2){
+      var dist = Math.max(1, Math.hypot(pts[0].x-pts[1].x, pts[0].y-pts[1].y));
+      var mid = {x:(pts[0].x+pts[1].x)/2, y:(pts[0].y+pts[1].y)/2};
+      var zoomed = L.zoomCrop(g.startState,
+        g.startState.scale * dist / g.startDist, g.startMid.x, g.startMid.y);
+      cropper.state = L.panCrop(zoomed, mid.x - g.startMid.x, mid.y - g.startMid.y);
+    }else if(g.kind !== "pinch" && pts.length === 1){
+      var dx = pts[0].x - g.start.x, dy = pts[0].y - g.start.y;
+      if(g.kind === "move") cropper.state = L.moveCropBox(g.startState, dx, dy);
+      else if(g.kind === "resize") cropper.state = L.resizeCropBox(g.startState, g.corner, dx, dy);
+      else cropper.state = L.panCrop(g.startState, dx, dy);
+    }else return;
+    renderCrop();
+  });
+  function endPointer(e){
+    if(!(e.pointerId in cropper.pointers)) return;
+    delete cropper.pointers[e.pointerId];
+    var pts = pointerList();
+    if(pts.length === 1 && cropper.state){
+      /* one finger left after pinch: continue as pan, no jump */
+      cropper.gesture = {kind:"pan", corner:"", startState:cropper.state, start:pts[0]};
+    }else if(pts.length === 0){
+      cropper.gesture = null;
+    }
+  }
+  stage.addEventListener("pointerup", endPointer);
+  stage.addEventListener("pointercancel", endPointer);
+})();
 function bindPhoto(inputId, previewId, phId, storeFn, key){
   $(inputId).addEventListener("change", function(e){
     var file = e.target.files && e.target.files[0];
-    if(!file) return;
-    compressPhoto(file).then(function(dataUrl){
-      storeFn()[key] = dataUrl;
-      showPreview(previewId, phId, dataUrl);
-      toast("相片已壓縮，儲存時一齊上傳");
-    }).catch(function(err){ showError("相片處理失敗："+err.message); });
     e.target.value = "";
+    if(!file) return;
+    openCropper(file).then(function(result){
+      if(!result){ toast("已取消，冇用呢張相"); return; }
+      storeFn()[key] = result.dataUrl;
+      showPreview(previewId, phId, result.dataUrl);
+      toast(result.cropped ? "已剪裁同壓縮，儲存時一齊上傳"
+                           : "相片已壓縮，儲存時一齊上傳");
+    }).catch(function(err){ showError("相片處理失敗："+err.message); });
   });
 }
 function bindPhotoPair(cameraId, albumId, previewId, phId, storeFn, key){
@@ -2148,7 +2524,7 @@ $("btn-restore-confirm").addEventListener("click", function(){
   });
 });
 
-logLine("廚房・衣物倉存 v2026.12.22.2 start, BarcodeDetector="+("BarcodeDetector" in window)+", ZXing="+!!window.ZXing+", firebase="+!!window.firebase);
+logLine("廚房・衣物倉存 v2026.12.22.3 start, BarcodeDetector="+("BarcodeDetector" in window)+", ZXing="+!!window.ZXing+", firebase="+!!window.firebase);
 renderBoth();
 initFirebase();
 })();
